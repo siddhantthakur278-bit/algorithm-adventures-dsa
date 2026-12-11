@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useCourse } from '../../context/CourseContext';
+import { LINEAR_ALGEBRA_CHAPTER_VIDEOS } from '../../data/hubVideoLecturesData';
+import { TopicVideoPanel } from '../common/TopicVideoPanel';
 import {
   linearAlgebraChapters,
   linearAlgebraMCQs,
@@ -615,6 +617,16 @@ export const LinearAlgebraHub: React.FC = () => {
                 {currentChapter.title}
               </h2>
               <p className="text-xs text-[#38BDF8] font-mono">{currentChapter.subtitle}</p>
+
+              {/* Full Video Lectures (3Blue1Brown + MIT 18.06) */}
+              <div className="pt-2">
+                <TopicVideoPanel
+                  sectionTitle={`Ch ${currentChapter.id}: ${currentChapter.title}`}
+                  videos={LINEAR_ALGEBRA_CHAPTER_VIDEOS[currentChapter.id] || []}
+                  playlistId="PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+                  accentColor="#38BDF8"
+                />
+              </div>
 
               {/* Comic Strip Dialogues */}
               <div className="space-y-3 pt-3">

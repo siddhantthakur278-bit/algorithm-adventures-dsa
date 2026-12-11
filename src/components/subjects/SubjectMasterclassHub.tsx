@@ -862,7 +862,15 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
       {activeTab === 'blueprint' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {subject.keyTopics.map((topicTitle, idx) => {
-            const matchingLec = subject.lectures[idx] || subject.lectures[idx % subject.lectures.length];
+            const norm = topicTitle.toLowerCase().split(/[(:]/)[0].trim();
+            const matchingLec =
+              subject.lectures.find(
+                (l) =>
+                  l.title.toLowerCase().includes(norm) ||
+                  l.topics.some((tp) => tp.toLowerCase().includes(norm))
+              ) ||
+              subject.lectures[idx] ||
+              subject.lectures[idx % subject.lectures.length];
             const isLecDone = matchingLec ? completedLectures.has(matchingLec.id) : false;
             return (
               <div

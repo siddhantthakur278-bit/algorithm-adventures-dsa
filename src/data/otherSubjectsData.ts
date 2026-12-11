@@ -10,6 +10,7 @@
 
 import { SupportedLanguage } from '../utils/languageTemplates';
 import { CALCULUS_SUBJECT } from './calculusData';
+import { mergeFullCatalogIntoSubjects } from './fullCatalogLecturesData';
 import {
   DISCRETE_MATH_SUBJECT,
   DBA_SUBJECT,
@@ -49,7 +50,7 @@ export interface AcademicSubject {
   lectures: SubjectLecture[];
 }
 
-export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
+const BASE_ACADEMIC_SUBJECTS: AcademicSubject[] = [
   {
     "id": "os",
     "title": "Operating Systems (OS)",
@@ -2787,6 +2788,10 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
   CRYPTO_BLOCKCHAIN_SUBJECT,
   CALCULUS_SUBJECT
 ];
+
+export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = mergeFullCatalogIntoSubjects(
+  BASE_ACADEMIC_SUBJECTS
+);
 
 /**
  * Helper to fetch a subject by ID

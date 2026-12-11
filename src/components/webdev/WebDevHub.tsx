@@ -32,6 +32,8 @@ import { WebDevBookId, WebComicChapter } from '../../types/webDevComicTypes';
 import { ProfTupleAvatar, SamAvatar, NullyAvatar, BugsyAvatar, ComicBubble } from '../characters/Characters';
 import { useCourse } from '../../context/CourseContext';
 import { UniversalVSCodeEditor } from '../common/UniversalVSCodeEditor';
+import { WEBDEV_BOOK_VIDEOS } from '../../data/hubVideoLecturesData';
+import { TopicVideoPanel } from '../common/TopicVideoPanel';
 
 export const WebDevHub: React.FC = () => {
   const { unlockBadge, triggerBurst, addXP, sagaTabs, setSagaSubTab } = useCourse();
@@ -434,6 +436,17 @@ export const WebDevHub: React.FC = () => {
                 </div>
                 <h2 className="text-2xl font-black text-white">{chapter.title}</h2>
               </div>
+
+              {/* Full Video Lectures for Book Chapter */}
+              <TopicVideoPanel
+                sectionTitle={`${book.title} — Ch ${chapter.id}: ${chapter.title}`}
+                videos={(() => {
+                  const allVids = WEBDEV_BOOK_VIDEOS[activeBookId] || [];
+                  const sliced = allVids.slice(Math.max(0, (chapter.id - 1) * 2), chapter.id * 2 + 2);
+                  return sliced.length > 0 ? sliced : allVids.slice(0, 6);
+                })()}
+                accentColor="#F59E0B"
+              />
 
               {/* Sections */}
               <div className="space-y-6">

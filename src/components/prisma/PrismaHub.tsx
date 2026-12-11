@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCourse } from '../../context/CourseContext';
+import { PRISMA_LEVEL_VIDEOS } from '../../data/hubVideoLecturesData';
+import { TopicVideoPanel } from '../common/TopicVideoPanel';
 import {
   PriAvatar,
   NovaAvatar,
@@ -526,6 +528,15 @@ export const PrismaHub: React.FC = () => {
                 </span>
               </button>
             </div>
+
+            {/* Full Video Lectures for Level & Topics */}
+            <TopicVideoPanel
+              sectionTitle={`Level ${currentLevelData.level}: ${currentLevelData.title}`}
+              videos={PRISMA_LEVEL_VIDEOS[currentLevelData.level] || []}
+              playlistId="PLinedj3B30sDby4Al-i13hQJGQoRQDfPo"
+              accentColor="#06B6D4"
+              compact={true}
+            />
 
             {/* 3-Panel Comic Scene */}
             <div>

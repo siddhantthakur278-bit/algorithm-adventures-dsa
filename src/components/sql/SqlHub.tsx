@@ -10,6 +10,8 @@ import {
   sqlChapters,
 } from '../../data/sqlData';
 import { runSqlQuery } from '../../utils/sqlRunner';
+import { SQL_CHAPTER_VIDEOS } from '../../data/hubVideoLecturesData';
+import { TopicVideoPanel } from '../common/TopicVideoPanel';
 import { SqlProblem, SqlQueryResult, SqlBelt } from '../../types/sqlTypes';
 import {
   ProfTupleAvatar,
@@ -720,6 +722,14 @@ export const SqlHub: React.FC = () => {
                     <h2 className="text-2xl font-bangers text-white tracking-wide mt-0.5">{ch.title}</h2>
                     <p className="text-xs text-gray-400">{ch.subtitle}</p>
                   </div>
+
+                  {/* Full Video Lectures for Chapter & Subtopics */}
+                  <TopicVideoPanel
+                    sectionTitle={`Ch ${ch.number}: ${ch.title}`}
+                    videos={SQL_CHAPTER_VIDEOS[ch.id] || []}
+                    playlistId="PLxCzCOWd7aiHqU4HKL7-SITyuSIcD93id"
+                    accentColor="#FFB703"
+                  />
 
                   {/* Sections */}
                   {ch.sections.map(sec => (

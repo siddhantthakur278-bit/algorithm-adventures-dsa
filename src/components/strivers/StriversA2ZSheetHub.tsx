@@ -7,6 +7,8 @@ import {
   StriverQuestion,
   getA2ZDifficultyStats,
 } from '../../data/striversA2ZData';
+import { STRIVER_STEP_VIDEOS } from '../../data/hubVideoLecturesData';
+import { TopicVideoPanel } from '../common/TopicVideoPanel';
 import {
   Target,
   Search,
@@ -521,6 +523,17 @@ export const StriversA2ZSheetHub: React.FC = () => {
             );
           })}
         </div>
+      )}
+
+      {/* Full Step Video Lectures */}
+      {selectedStepObj && selectedStepId !== 'all' && (
+        <TopicVideoPanel
+          sectionTitle={selectedStepObj.title}
+          videos={STRIVER_STEP_VIDEOS[selectedStepObj.stepNumber] || []}
+          playlistId="PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz"
+          accentColor="#FBBF24"
+          compact={true}
+        />
       )}
 
       {/* 4. Search and Toolbar Deck */}

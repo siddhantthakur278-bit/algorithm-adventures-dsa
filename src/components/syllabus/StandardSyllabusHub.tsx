@@ -31,6 +31,8 @@ import {
 } from 'lucide-react';
 import { ProfessorAvatar, ByteAvatar, PriAvatar, ComicBubble } from '../characters/Characters';
 import { sound } from '../../utils/soundEffects';
+import { STANDARD_MODULE_VIDEOS } from '../../data/hubVideoLecturesData';
+import { TopicVideoPanel } from '../common/TopicVideoPanel';
 
 export const StandardSyllabusHub: React.FC = () => {
   const { stats, setActiveTab, setActiveSaga, loadProblemInIDE, scheduleState } = useCourse();
@@ -234,6 +236,20 @@ export const StandardSyllabusHub: React.FC = () => {
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
                 {selectedModule.description}
               </p>
+
+              {/* Full Video Lectures for Module & Topics */}
+              <TopicVideoPanel
+                sectionTitle={`${selectedModule.code}: ${selectedModule.title}`}
+                videos={
+                  STANDARD_MODULE_VIDEOS[selectedModule.id] ||
+                  STANDARD_MODULE_VIDEOS[selectedModule.id.replace(/^mod-(\d)$/, 'mod-0$1')] ||
+                  STANDARD_MODULE_VIDEOS[`mod-0${selectedModule.moduleNumber}`] ||
+                  STANDARD_MODULE_VIDEOS[`mod-${selectedModule.moduleNumber}`] ||
+                  []
+                }
+                playlistId="PLgUwDviBIf0oF6QL8m22w1hIDC1vJ_BHz"
+                accentColor="#38BDF8"
+              />
 
               {/* Prerequisites */}
               <div className="space-y-1.5">

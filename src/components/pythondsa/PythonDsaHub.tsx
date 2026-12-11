@@ -25,6 +25,8 @@ import { VisualDsaPlayground } from './VisualDsaPlayground';
 import { BigORaceTrack } from './BigORaceTrack';
 import { PowerCardShop } from './PowerCardShop';
 import { SpeedBlitzArena } from './SpeedBlitzArena';
+import { PYTHON_DSA_CHAPTER_VIDEOS } from '../../data/hubVideoLecturesData';
+import { TopicVideoPanel } from '../common/TopicVideoPanel';
 import {
   BookOpen,
   Trophy,
@@ -591,6 +593,16 @@ export const PythonDsaHub: React.FC = () => {
                     {currentChapter.title}
                   </h2>
                   <p className="text-xs text-[#10B981] font-mono">{currentChapter.subtitle}</p>
+
+                  {/* Full Video Lectures for Chapter & Subtopics */}
+                  <div className="pt-2">
+                    <TopicVideoPanel
+                      sectionTitle={`Ch ${currentChapter.id}: ${currentChapter.title}`}
+                      videos={PYTHON_DSA_CHAPTER_VIDEOS[currentChapter.id] || []}
+                      playlistId="PLeo1K3hjS3uu_n_a__MI_KktGTLYopZ12"
+                      accentColor="#10B981"
+                    />
+                  </div>
 
                   {/* Comic Storyboard Dialogue Panels */}
                   <div className="space-y-3 pt-3">
