@@ -23,11 +23,23 @@ import {
   Maximize2,
   Minimize2,
   Download,
+  Brain,
+  Trophy,
+  Lightbulb,
+  Eye,
 } from 'lucide-react';
 import { SupportedLanguage } from '../../utils/languageTemplates';
 import { LanguageSelectorDropdown } from '../common/LanguageSelectorDropdown';
 import { executeUniversalCode, CodeExecutionOutcome } from '../../utils/universalCodeRunner';
 import { DebugStep } from '../../data/coderArmyData';
+import {
+  getQuizzesForSubject,
+  getCodingChallengesForSubject,
+  SubjectQuizQuestion,
+  SubjectCodingChallenge,
+} from '../../data/subjectQuizzesAndCodingData';
+import { useCourse } from '../../context/CourseContext';
+import confetti from 'canvas-confetti';
 import { sound } from '../../utils/soundEffects';
 
 interface DebuggerSidePanelProps {
@@ -38,7 +50,11 @@ interface DebuggerSidePanelProps {
   debugSteps?: DebugStep[];
   lectureTitle: string;
   lectureNotes: string;
+  subjectId?: string;
 }
+
+const STORAGE_KEY_SUBJ_QUIZZES = 'ada_subject_quizzes_solved';
+const STORAGE_KEY_SUBJ_CODING = 'ada_subject_coding_solved';
 
 export const DebuggerSidePanel: React.FC<DebuggerSidePanelProps> = ({
   currentLanguage,
@@ -48,9 +64,38 @@ export const DebuggerSidePanel: React.FC<DebuggerSidePanelProps> = ({
   debugSteps = [],
   lectureTitle,
   lectureNotes,
+  subjectId = 'discrete-math',
 }) => {
-  // Mode Tab: 'code' | 'debug' | 'terminal' | 'notes'
-  const [activeTab, setActiveTab] = useState<'code' | 'debug' | 'terminal' | 'notes'>('code');
+  const { addXP, triggerBurst } = useCourse();
+  // Mode Tab: 'code' | 'debug' | 'terminal' | 'notes' | 'quiz' | 'coding'
+  const [activeTab, setActiveTab] = useState<'code' | 'debug' | 'terminal' | 'notes' | 'quiz' | 'coding'>('code');
+
+  // Quiz & Coding Challenge States
+  const subjectQuizzes: SubjectQuizQuestion[] = getQuizzesForSubject(subjectId);
+  const subjectChallenges: SubjectCodingChallenge[] = getCodingChallengesForSubject(subjectId);
+
+  const [solvedQuizIds, setSolvedQuizIds] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_SUBJ_QUIZZES);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+  const [solvedCodingIds, setSolvedCodingIds] = useState<Set<string>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_SUBJ_CODING);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
+  const [quizSelections, setQuizSelections] = useState<Record<string, number>>({});
+  const [quizResults, setQuizResults] = useState<Record<string, boolean>>({});
+  const [activeChallengeId, setActiveChallengeId] = useState<string>('');
+  const [challengeHintOpen, setChallengeHintOpen] = useState<Record<string, boolean>>({});
+  const [challengeSolutionOpen, setChallengeSolutionOpen] = useState<Record<string, boolean>>({});
+  const [codingVerdict, setCodingVerdict] = useState<Record<string, { ok: boolean; msg: string }>>({});
 
   // Execution & Interpreter States
   const [isRunning, setIsRunning] = useState<boolean>(false);
@@ -194,6 +239,87 @@ export const DebuggerSidePanel: React.FC<DebuggerSidePanelProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  // Answer interactive Subject Quiz MCQ
+  const handleAnswerQuiz = (quiz: SubjectQuizQuestion, optionIdx: number) => {
+    setQuizSelections((prev) => ({ ...prev, [quiz.id]: optionIdx }));
+    const isCorrect = optionIdx === quiz.correctIndex;
+    setQuizResults((prev) => ({ ...prev, [quiz.id]: isCorrect }));
+    if (isCorrect) {
+      sound.playSuccess();
+      if (!solvedQuizIds.has(quiz.id)) {
+        const next = new Set(solvedQuizIds);
+        next.add(quiz.id);
+        setSolvedQuizIds(next);
+        try {
+          localStorage.setItem(STORAGE_KEY_SUBJ_QUIZZES, JSON.stringify([...next]));
+        } catch {}
+        addXP(quiz.xp, `Quiz Mastery: ${quiz.topic}`);
+        triggerBurst(`🎯 +${quiz.xp} XP!`, `${quiz.topic} concept verified!`, 'star');
+        confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
+      }
+    } else {
+      sound.playError();
+    }
+  };
+
+  // Run & Auto-Grade Subject Coding Challenge
+  const handleRunCodingChallenge = async (ch: SubjectCodingChallenge) => {
+    setActiveChallengeId(ch.id);
+    if (currentLanguage !== ch.language) {
+      onLanguageChange(ch.language);
+    }
+    const targetCode = activeChallengeId === ch.id ? code : ch.starterCode;
+    if (activeChallengeId !== ch.id) {
+      onCodeChange(ch.starterCode);
+    }
+    setIsRunning(true);
+    sound.playPop();
+    try {
+      const outcome = await executeUniversalCode(ch.language, targetCode);
+      setExecutionResult(outcome);
+      setIsRunning(false);
+      const passed =
+        outcome.success &&
+        (outcome.output || '').toLowerCase().includes(ch.expectedOutputContains.toLowerCase());
+      if (passed) {
+        sound.playSuccess();
+        setCodingVerdict((prev) => ({
+          ...prev,
+          [ch.id]: { ok: true, msg: `Passed! Output matched "${ch.expectedOutputContains}" (${outcome.executionTimeMs}ms)` },
+        }));
+        if (!solvedCodingIds.has(ch.id)) {
+          const next = new Set(solvedCodingIds);
+          next.add(ch.id);
+          setSolvedCodingIds(next);
+          try {
+            localStorage.setItem(STORAGE_KEY_SUBJ_CODING, JSON.stringify([...next]));
+          } catch {}
+          addXP(ch.xp, `Coding Lab Solved: ${ch.title}`);
+          triggerBurst(`💻 +${ch.xp} XP!`, `Solved: ${ch.title}`, 'zap');
+          confetti({ particleCount: 65, spread: 60, origin: { y: 0.7 } });
+        }
+      } else {
+        sound.playError();
+        setCodingVerdict((prev) => ({
+          ...prev,
+          [ch.id]: {
+            ok: false,
+            msg: outcome.success
+              ? `Output did not contain "${ch.expectedOutputContains}". Got: ${(outcome.output || '(empty)').slice(0, 120)}`
+              : `Error: ${outcome.error || outcome.output}`,
+          },
+        }));
+      }
+    } catch (err: any) {
+      setIsRunning(false);
+      sound.playError();
+      setCodingVerdict((prev) => ({
+        ...prev,
+        [ch.id]: { ok: false, msg: err.message },
+      }));
+    }
+  };
+
   const activeDebugStep = debugSteps[currentStepIndex];
   const codeLines = code.split('\n');
 
@@ -263,6 +389,46 @@ export const DebuggerSidePanel: React.FC<DebuggerSidePanelProps> = ({
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Notes</span>
+          </button>
+
+          <button
+            onClick={() => {
+              sound.playPop();
+              setActiveTab('quiz');
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              activeTab === 'quiz'
+                ? 'bg-violet-500 text-white font-bold shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Brain className="w-3.5 h-3.5" />
+            <span>Quizzes</span>
+            {subjectQuizzes.length > 0 && (
+              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded-full bg-white/15">
+                {subjectQuizzes.filter((q) => solvedQuizIds.has(q.id)).length}/{subjectQuizzes.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            onClick={() => {
+              sound.playPop();
+              setActiveTab('coding');
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              activeTab === 'coding'
+                ? 'bg-cyan-400 text-slate-950 font-bold shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            <span>Coding Lab</span>
+            {subjectChallenges.length > 0 && (
+              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded-full bg-white/15">
+                {subjectChallenges.filter((c) => solvedCodingIds.has(c.id)).length}/{subjectChallenges.length}
+              </span>
+            )}
           </button>
         </div>
 
@@ -612,6 +778,257 @@ export const DebuggerSidePanel: React.FC<DebuggerSidePanelProps> = ({
             <div className="prose prose-invert prose-xs max-w-none space-y-3 leading-relaxed whitespace-pre-line font-mono text-[11px]">
               {lectureNotes}
             </div>
+          </div>
+        )}
+
+        {/* 5. INTERACTIVE SUBJECT QUIZZES TAB */}
+        {activeTab === 'quiz' && (
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#080c17] text-xs custom-scrollbar">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <Brain className="w-4 h-4 text-violet-400" />
+                  <span>Subject Quiz Arena</span>
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Test conceptual mastery for this subject and earn bonus XP
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-300 font-mono text-[11px] font-bold">
+                Solved {subjectQuizzes.filter((q) => solvedQuizIds.has(q.id)).length}/{subjectQuizzes.length}
+              </span>
+            </div>
+
+            {subjectQuizzes.length === 0 ? (
+              <div className="p-6 text-center rounded-2xl bg-white/[0.02] border border-white/10 text-slate-400">
+                Select Discrete Math, DBA, System Design, AI/ML, Crypto & Blockchain, OS, DBMS, CN, or Auth Security to unlock interactive quizzes!
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {subjectQuizzes.map((q, idx) => {
+                  const selected = quizSelections[q.id];
+                  const isSolved = solvedQuizIds.has(q.id);
+                  const answeredOk = quizResults[q.id];
+                  return (
+                    <div
+                      key={q.id}
+                      className={`p-4 rounded-2xl border transition ${
+                        isSolved
+                          ? 'bg-emerald-950/20 border-emerald-500/30'
+                          : 'bg-white/[0.03] border-white/10'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300 font-bold">
+                            Q{idx + 1} · {q.topic}
+                          </span>
+                          <span
+                            className={`font-mono text-[10px] px-2 py-0.5 rounded font-bold ${
+                              q.difficulty === 'Easy'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : q.difficulty === 'Medium'
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : q.difficulty === 'Hard'
+                                ? 'bg-rose-500/20 text-rose-300'
+                                : 'bg-purple-500/25 text-purple-300'
+                            }`}
+                          >
+                            {q.difficulty} · +{q.xp} XP
+                          </span>
+                        </div>
+                        {isSolved && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                      </div>
+
+                      <p className="text-white font-semibold leading-relaxed mb-3">{q.question}</p>
+
+                      <div className="space-y-1.5">
+                        {q.options.map((opt, optIdx) => {
+                          const isPicked = selected === optIdx;
+                          const isCorrectOpt = optIdx === q.correctIndex;
+                          let cls =
+                            'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-slate-300';
+                          if (selected !== undefined) {
+                            if (isCorrectOpt) {
+                              cls = 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 font-semibold';
+                            } else if (isPicked && !isCorrectOpt) {
+                              cls = 'bg-rose-500/20 border-rose-400/60 text-rose-200';
+                            }
+                          }
+                          return (
+                            <button
+                              key={optIdx}
+                              onClick={() => handleAnswerQuiz(q, optIdx)}
+                              className={`w-full text-left px-3 py-2 rounded-xl border text-[11px] flex items-center gap-2 transition cursor-pointer ${cls}`}
+                            >
+                              <span className="w-5 h-5 rounded-md bg-black/40 border border-white/10 flex items-center justify-center font-mono text-[10px] shrink-0">
+                                {String.fromCharCode(65 + optIdx)}
+                              </span>
+                              <span>{opt}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {selected !== undefined && (
+                        <div
+                          className={`mt-3 p-2.5 rounded-xl border text-[11px] leading-relaxed ${
+                            answeredOk || isSolved
+                              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                              : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+                          }`}
+                        >
+                          <strong className="block mb-0.5">
+                            {answeredOk ? '✅ Correct!' : '💡 Explanation:'}
+                          </strong>
+                          {q.explanation}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 6. CODING CHALLENGES & LAB TAB */}
+        {activeTab === 'coding' && (
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#080c17] text-xs custom-scrollbar">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-cyan-400" />
+                  <span>Hands-On Coding Challenges</span>
+                </h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Load starter code into the live interpreter, edit, and verify automated test outputs
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono text-[11px] font-bold">
+                Completed {subjectChallenges.filter((c) => solvedCodingIds.has(c.id)).length}/{subjectChallenges.length}
+              </span>
+            </div>
+
+            {subjectChallenges.length === 0 ? (
+              <div className="p-6 text-center rounded-2xl bg-white/[0.02] border border-white/10 text-slate-400">
+                Select Discrete Math, DBA, System Design, AI/ML, or Crypto & Blockchain to unlock runnable subject coding labs! You can always run custom code in the Interpreter tab.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {subjectChallenges.map((ch, idx) => {
+                  const isSolved = solvedCodingIds.has(ch.id);
+                  const verdict = codingVerdict[ch.id];
+                  const isLoaded = activeChallengeId === ch.id;
+                  return (
+                    <div
+                      key={ch.id}
+                      className={`p-4 rounded-2xl border space-y-3 ${
+                        isSolved
+                          ? 'bg-emerald-950/20 border-emerald-500/30'
+                          : isLoaded
+                          ? 'bg-cyan-950/20 border-cyan-400/40'
+                          : 'bg-white/[0.03] border-white/10'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-slate-300 font-bold">
+                              Lab #{idx + 1} · {ch.topic}
+                            </span>
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold uppercase">
+                              {ch.language}
+                            </span>
+                            <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+                              {ch.difficulty} · +{ch.xp} XP
+                            </span>
+                          </div>
+                          <h4 className="text-sm font-bold text-white mt-1.5">{ch.title}</h4>
+                        </div>
+                        {isSolved && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
+                      </div>
+
+                      <p className="text-slate-300 leading-relaxed">{ch.prompt}</p>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          onClick={() => {
+                            sound.playPop();
+                            setActiveChallengeId(ch.id);
+                            onLanguageChange(ch.language);
+                            onCodeChange(ch.starterCode);
+                            setActiveTab('code');
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-[11px] transition cursor-pointer"
+                        >
+                          <Code2 className="w-3.5 h-3.5" />
+                          <span>Open in Editor</span>
+                        </button>
+
+                        <button
+                          onClick={() => handleRunCodingChallenge(ch)}
+                          disabled={isRunning}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] transition cursor-pointer disabled:opacity-50"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span>{isRunning && activeChallengeId === ch.id ? 'Testing...' : 'Verify Solution'}</span>
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            setChallengeHintOpen((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 border border-white/10 text-[11px] transition cursor-pointer"
+                        >
+                          <Lightbulb className="w-3 h-3 text-amber-400" />
+                          <span>Hint</span>
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            setChallengeSolutionOpen((prev) => ({ ...prev, [ch.id]: !prev[ch.id] }))
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 border border-white/10 text-[11px] transition cursor-pointer"
+                        >
+                          <Eye className="w-3 h-3 text-cyan-400" />
+                          <span>Reference</span>
+                        </button>
+                      </div>
+
+                      {challengeHintOpen[ch.id] && (
+                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px]">
+                          💡 <strong>Hint:</strong> {ch.hint}
+                        </div>
+                      )}
+
+                      {challengeSolutionOpen[ch.id] && (
+                        <pre className="p-2.5 rounded-xl bg-black/60 border border-white/10 text-emerald-300 font-mono text-[10px] overflow-x-auto">
+                          {ch.solutionCode}
+                        </pre>
+                      )}
+
+                      {verdict && (
+                        <div
+                          className={`p-2.5 rounded-xl border text-[11px] flex items-start gap-2 ${
+                            verdict.ok
+                              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                              : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                          }`}
+                        >
+                          {verdict.ok ? (
+                            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                          ) : (
+                            <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                          )}
+                          <span>{verdict.msg}</span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>

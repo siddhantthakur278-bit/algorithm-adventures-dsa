@@ -9,6 +9,7 @@ import {
 } from '../../data/calculusData';
 import { useCourse } from '../../context/CourseContext';
 import { sound } from '../../utils/soundEffects';
+import { ResilientVideoPlayer } from '../common/ResilientVideoPlayer';
 import confetti from 'canvas-confetti';
 import {
   Video,
@@ -695,13 +696,14 @@ export const CalculusHub: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column: Video Player & Active Lecture Notes (2 Cols) */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl relative">
-              <iframe
-                src={`https://www.youtube.com/embed/${activeLecture.videoId}?autoplay=0&rel=0`}
+            <div className="w-full rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl relative">
+              <ResilientVideoPlayer
+                videoId={activeLecture.videoId}
                 title={activeLecture.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="w-full h-full"
+                playlistId={CALCULUS_SUBJECT.playlistId}
+                playlistUrl={CALCULUS_SUBJECT.playlistUrl}
+                subtitle={`Prof. Leonard · Lecture #${activeLecture.lectureNumber} (${activeLecture.duration})`}
+                showPlaylistToggle={true}
               />
             </div>
 

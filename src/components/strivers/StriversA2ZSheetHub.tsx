@@ -38,6 +38,7 @@ import {
 import { sound } from '../../utils/soundEffects';
 import confetti from 'canvas-confetti';
 import { UniversalVSCodeEditor } from '../common/UniversalVSCodeEditor';
+import { ResilientVideoPlayer } from '../common/ResilientVideoPlayer';
 import { SupportedLanguage } from '../../utils/languageTemplates';
 import { StriversTheoryViewer } from './StriversTheoryViewer';
 import { generateQuestionStarterCode } from '../../utils/codeConverter';
@@ -809,44 +810,12 @@ export const StriversA2ZSheetHub: React.FC = () => {
             </div>
 
             {/* Responsive Video Frame */}
-            <div className="relative w-full aspect-video bg-black overflow-hidden">
-              <iframe
-                title="striver-video-tutorial"
-                src={`https://www.youtube.com/embed/${activeVideoQuestion.youtubeId}?autoplay=1&rel=0`}
-                className="absolute inset-0 w-full h-full border-none"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            </div>
-
-            {/* Direct Playback Fallback Ribbon */}
-            <div className="px-4 py-2 bg-slate-900 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-slate-300">Striver's Take U Forward Editorial</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <a
-                  href={`https://www.youtube.com/watch?v=${activeVideoQuestion.youtubeId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-amber-400 hover:text-amber-300 font-semibold underline underline-offset-2 cursor-pointer"
-                >
-                  <span>Open on YouTube ↗</span>
-                </a>
-                {activeVideoQuestion.tufUrl && (
-                  <a
-                    href={activeVideoQuestion.tufUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-cyan-400 hover:text-cyan-300 font-semibold underline underline-offset-2 cursor-pointer"
-                  >
-                    <span>TUF Article ↗</span>
-                  </a>
-                )}
-              </div>
-            </div>
+            <ResilientVideoPlayer
+              videoId={activeVideoQuestion.youtubeId || ''}
+              title={activeVideoQuestion.title}
+              subtitle="Striver's Take U Forward Editorial"
+              showPlaylistToggle={false}
+            />
 
             {/* Modal Footer */}
             <div className="p-4 bg-white/[0.02] border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">

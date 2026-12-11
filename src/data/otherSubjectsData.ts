@@ -10,6 +10,13 @@
 
 import { SupportedLanguage } from '../utils/languageTemplates';
 import { CALCULUS_SUBJECT } from './calculusData';
+import {
+  DISCRETE_MATH_SUBJECT,
+  DBA_SUBJECT,
+  SYSTEM_DESIGN_SUBJECT,
+  ML_AI_SUBJECT,
+  CRYPTO_BLOCKCHAIN_SUBJECT,
+} from './expandedSubjectsData';
 
 export interface SubjectLecture {
   id: string;
@@ -78,7 +85,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L1: Introduction to Operating System & System Architecture",
         "duration": "18:24",
-        "videoId": "2i2S1goQvN4",
+        "videoId": "WJ-UaAaumNA",
         "topics": [
           "Role of OS",
           "Kernel vs Shell",
@@ -99,7 +106,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L2: Process State Diagram, PCB & Context Switching",
         "duration": "22:15",
-        "videoId": "o_n0w_Fp29Q",
+        "videoId": "2dJdHMpCLIg",
         "topics": [
           "Process States (New, Ready, Running, Waiting, Terminated)",
           "Process Control Block (PCB)",
@@ -118,7 +125,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L3: CPU Scheduling Algorithms (FCFS, SJF, Round Robin & Priority)",
         "duration": "31:40",
-        "videoId": "wP_r_X8fN1s",
+        "videoId": "MZdVAVMgNpA",
         "topics": [
           "FCFS Convoy Effect",
           "SJF / SRTF Optimality",
@@ -138,7 +145,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L4: Process Synchronization & Critical Section Problem",
         "duration": "27:10",
-        "videoId": "lE_zWzO_4Z0",
+        "videoId": "3Eaw1SSIqRg",
         "topics": [
           "Race Conditions",
           "Critical Section Requirements",
@@ -160,7 +167,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L5: Semaphores (Binary & Counting) & Mutex Locks",
         "duration": "25:50",
-        "videoId": "Qy0pWnE0jV8",
+        "videoId": "eoGkJWgxurQ",
         "topics": [
           "wait() / P() operation",
           "signal() / V() operation",
@@ -180,7 +187,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L6: Classical Synchronization: Producer-Consumer & Readers-Writers",
         "duration": "29:30",
-        "videoId": "7h7d2n_wz78",
+        "videoId": "Zdzp5k3eSYg",
         "topics": [
           "Bounded Buffer Problem",
           "Empty & Full Semaphores",
@@ -200,7 +207,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L7: Deadlock Characterization & Resource Allocation Graphs (RAG)",
         "duration": "24:15",
-        "videoId": "rW_Mh9gY65w",
+        "videoId": "BW74JYB3QOM",
         "topics": [
           "4 Coffman Conditions",
           "Mutual Exclusion",
@@ -222,7 +229,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L8: Banker Algorithm for Deadlock Avoidance",
         "duration": "28:40",
-        "videoId": "7v1J5U0Vp4A",
+        "videoId": "7gMLNiEz3nw",
         "topics": [
           "Safe State vs Unsafe State",
           "Allocation Matrix",
@@ -243,7 +250,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L9: Memory Management: Paging & Translation Lookaside Buffer (TLB)",
         "duration": "34:20",
-        "videoId": "9x9Nq3F91_Q",
+        "videoId": "6c-mOFZwP_8",
         "topics": [
           "Logical vs Physical Address Space",
           "Page Number (p) & Offset (d)",
@@ -263,7 +270,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L10: Virtual Memory, Demand Paging & Page Fault Handling",
         "duration": "26:45",
-        "videoId": "_uT9j3mCq8A",
+        "videoId": "o2_iCzS9-ZQ",
         "topics": [
           "Virtual Address Space",
           "Valid-Invalid Bit",
@@ -284,7 +291,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L11: Page Replacement Algorithms: FIFO, Belady Anomaly, LRU & Optimal",
         "duration": "32:15",
-        "videoId": "d3o_c8W0pXo",
+        "videoId": "8rcUs5RutX0",
         "topics": [
           "FIFO Queue Replacement",
           "Belady Anomaly Proof",
@@ -304,7 +311,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "OS",
         "title": "L12: Disk Scheduling Algorithms: FCFS, SSTF, SCAN, C-SCAN & LOOK",
         "duration": "29:40",
-        "videoId": "tZ5XQ7tH3Yc",
+        "videoId": "yP89YlEGCqA",
         "topics": [
           "Seek Time vs Rotational Latency",
           "FCFS Disk Scheduling",
@@ -374,7 +381,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L2: Entity-Relationship (ER) Modeling & Cardinality",
         "duration": "21:30",
-        "videoId": "gbV3tL7Xk0U",
+        "videoId": "gbVev8RuZLg",
         "topics": [
           "Entities & Attributes",
           "Weak Entity Sets",
@@ -394,7 +401,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L3: Relational Model & Relational Algebra Operators",
         "duration": "26:15",
-        "videoId": "hZ8bQ2wF5xA",
+        "videoId": "4YilEjkNPrQ",
         "topics": [
           "Select (sigma)",
           "Project (pi)",
@@ -415,7 +422,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L4: SQL DDL, DML & Advanced Aggregate Queries",
         "duration": "28:40",
-        "videoId": "H43Z_Qv8XyA",
+        "videoId": "Yr4pHPZCshA",
         "topics": [
           "DDL (CREATE, ALTER, DROP)",
           "DML (INSERT, UPDATE, DELETE)",
@@ -456,7 +463,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L6: Functional Dependencies & Attribute Closure Method",
         "duration": "27:50",
-        "videoId": "oQ1J9rR3gVc",
+        "videoId": "bSdvM_0hzgc",
         "topics": [
           "Armstrong Axioms",
           "Attribute Closure X+",
@@ -476,7 +483,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L7: Normalization: 1NF, 2NF, 3NF & BCNF Decomposition",
         "duration": "35:10",
-        "videoId": "UrYXZ4R5W9M",
+        "videoId": "EGEwkad_llA",
         "topics": [
           "1NF (Atomic Attributes)",
           "2NF (No Partial Dependencies)",
@@ -496,7 +503,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L8: File Organization & Dense vs Sparse Indexing",
         "duration": "22:45",
-        "videoId": "pA3jW5mC8yU",
+        "videoId": "4E-MGnjMhRw",
         "topics": [
           "Primary Index",
           "Clustering Index",
@@ -538,7 +545,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L10: Transactions, ACID Properties & Concurrency Anomalies",
         "duration": "25:30",
-        "videoId": "w2Z8bE3C5rA",
+        "videoId": "-GS0OxFJsYQ",
         "topics": [
           "Atomicity",
           "Consistency",
@@ -561,7 +568,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L11: Concurrency Control & Conflict Serializability",
         "duration": "28:15",
-        "videoId": "b1L6xM7r8yU",
+        "videoId": "zv0ba0Iok1Y",
         "topics": [
           "Precedence Graph (Serialization Graph)",
           "Conflicting Operations",
@@ -581,7 +588,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DBMS",
         "title": "L12: Two-Phase Locking (2PL), Strict 2PL & Deadlocks",
         "duration": "26:30",
-        "videoId": "j2S7bK3V5rA",
+        "videoId": "1pUaEDNLWi4",
         "topics": [
           "Growing Phase vs Shrinking Phase",
           "Strict 2PL prevents Cascading Aborts",
@@ -631,7 +638,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L1: Introduction to Computer Networks & Network Topologies",
         "duration": "19:10",
-        "videoId": "VwN9145mQQg",
+        "videoId": "JFF2vJaN0Cw",
         "topics": [
           "LAN, MAN, WAN",
           "Mesh, Star, Bus, Ring Topologies",
@@ -650,7 +657,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L2: The 7-Layer OSI Model vs TCP/IP Protocol Architecture",
         "duration": "27:45",
-        "videoId": "IPv4eW6b2rM",
+        "videoId": "GfaHdjApnhU",
         "topics": [
           "Physical, Data Link, Network, Transport, Session, Presentation, Application",
           "PDU Headers & Encapsulation",
@@ -669,7 +676,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L3: Physical Layer, Transmission Media & Channel Capacity Formulas",
         "duration": "21:30",
-        "videoId": "3x7qK8wB9vU",
+        "videoId": "lg-f92uY1Lc",
         "topics": [
           "Twisted Pair, Coaxial, Fiber Optics",
           "Nyquist Bit Rate (Noiseless)",
@@ -688,7 +695,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L4: Data Link Layer: Framing, Bit Stuffing & Error Detection (CRC)",
         "duration": "29:50",
-        "videoId": "j6M7r3b8yVA",
+        "videoId": "5Q-Yv6_0Qcw",
         "topics": [
           "Byte Stuffing (Escape Characters)",
           "Bit Stuffing (HDLC Flag 01111110)",
@@ -708,7 +715,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L5: Sliding Window Flow Control: Stop-and-Wait, GBN & Selective Repeat",
         "duration": "34:10",
-        "videoId": "q5W3v8rM1yU",
+        "videoId": "zc88y9HTAOA",
         "topics": [
           "Stop-and-Wait Efficiency Formula",
           "Go-Back-N Window Size (N)",
@@ -728,7 +735,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L6: Medium Access Control: Pure ALOHA, Slotted ALOHA & CSMA/CD",
         "duration": "28:20",
-        "videoId": "b4R7y9wM2vA",
+        "videoId": "WYM9nFYnYAg",
         "topics": [
           "Collision Domain",
           "Pure ALOHA Throughput (18.4%)",
@@ -749,7 +756,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L7: Network Layer: IPv4 Addressing, Classful & CIDR Subnetting",
         "duration": "33:15",
-        "videoId": "m9P3q7vL1wA",
+        "videoId": "N-ywmOpWehE",
         "topics": [
           "32-bit IP Address",
           "Classes A, B, C, D, E",
@@ -769,7 +776,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L8: IP Routing Protocols: Distance Vector (RIP) vs Link State (OSPF)",
         "duration": "31:40",
-        "videoId": "x2M8r9b5wVU",
+        "videoId": "rA0p0ouD3aE",
         "topics": [
           "Bellman-Ford Equation",
           "Count-to-Infinity Problem & Split Horizon",
@@ -789,7 +796,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L9: Transport Layer: TCP vs UDP Differences, Port Numbers & Sockets",
         "duration": "23:50",
-        "videoId": "v7P3r8wM2yU",
+        "videoId": "jJyXpMmXJI0",
         "topics": [
           "Connection-Oriented vs Connectionless",
           "Reliability, Checksums, Sequence Numbers",
@@ -809,7 +816,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L10: TCP 3-Way Handshake, Connection Termination & Flags",
         "duration": "26:10",
-        "videoId": "a6M7r8b9yVU",
+        "videoId": "qIEHUUt2Wfc",
         "topics": [
           "SYN, ACK, FIN, RST Flags",
           "Initial Sequence Number (ISN)",
@@ -829,7 +836,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L11: TCP Congestion Control: Slow Start, Congestion Avoidance & AIMD",
         "duration": "32:30",
-        "videoId": "d3Q8r7vM1wA",
+        "videoId": "0bc_T_pEZmo",
         "topics": [
           "Congestion Window (cwnd)",
           "ssthresh Threshold",
@@ -850,7 +857,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "CN",
         "title": "L12: Application Layer: DNS, HTTP/1.1 vs HTTP/2, HTTPS & SSL/TLS",
         "duration": "27:15",
-        "videoId": "k7P3r8wM2yA",
+        "videoId": "vhfRArT11jc",
         "topics": [
           "Iterative vs Recursive DNS Queries",
           "Root, TLD, Authoritative DNS Servers",
@@ -867,234 +874,6 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
     ]
   },
   {
-    "id": "system-design",
-    "title": "System Design (HLD)",
-    "code": "CS 401",
-    "category": "Architecture & Scalability",
-    "instructor": "Gaurav Sen & System Design Primer",
-    "icon": "🏗️",
-    "color": "#EC4899",
-    "playlistId": "PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX",
-    "playlistUrl": "https://www.youtube.com/playlist?list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX",
-    "description": "Master high-level system design for scalable modern web applications: Horizontal Scaling, Layer 4/7 Load Balancing, Distributed Caching (Redis), Database Sharding, Consistent Hashing, Message Queues (Kafka), CAP Theorem, Rate Limiting, and Full System Case Studies.",
-    "lecturesCount": 10,
-    "totalDuration": "4 hrs 40 mins",
-    "keyTopics": [
-      "Vertical vs Horizontal Scaling & Single Points of Failure",
-      "Layer 4 vs Layer 7 Load Balancing Algorithms",
-      "Caching Strategies: Cache-Aside, Write-Through & Eviction",
-      "Database Sharding, Partition Keys & Master-Slave Replication",
-      "Consistent Hashing & Virtual Nodes Distribution",
-      "Message Queues & Event-Driven Architecture (Kafka vs RabbitMQ)",
-      "CAP Theorem, PACELC Theorem & Eventual Consistency",
-      "Distributed Rate Limiting Algorithms (Token Bucket, Leaky Bucket)",
-      "Content Delivery Networks (CDN) & Anycast Routing",
-      "End-to-End System Case Study: Designing TinyURL & Pastebin"
-    ],
-    "lectures": [
-      {
-        "id": "sd-1",
-        "lectureNumber": 1,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L1: Fundamentals of System Design: Scaling & Reliability",
-        "duration": "21:10",
-        "videoId": "xpDnLNdsX4c",
-        "topics": [
-          "Vertical Scaling (Scale Up)",
-          "Horizontal Scaling (Scale Out)",
-          "Single Point of Failure (SPOF)",
-          "Stateless App Tier"
-        ],
-        "difficulty": "Beginner",
-        "starterCodes": {
-          "python": "class StatelessWebServer:\n    def handle_request(self, user_id: str, session_token: str, db_pool, cache_client):\n        # State stored in external cache, NOT on the web server instance!\n        user_session = cache_client.get(session_token)\n        if not user_session:\n            user_session = db_pool.query(\"SELECT * FROM users WHERE id = %s\", user_id)\n            cache_client.set(session_token, user_session)\n        return {\"status\": 200, \"user\": user_session}\n"
-        },
-        "detailedNotes": "### Scaling Principles:\n1. **Stateless Web Tier:** Move all session state into distributed in-memory stores (e.g. Redis). Any server instance can handle any incoming user request.\n2. **Redundancy:** Every tier (DNS, Load Balancer, Web Server, Database, Cache) must have at least $N+1$ standby or active-active replicas to eliminate Single Points of Failure."
-      },
-      {
-        "id": "sd-2",
-        "lectureNumber": 2,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L2: Load Balancers: Layer 4 vs Layer 7 & Routing Algorithms",
-        "duration": "28:15",
-        "videoId": "K0Ta65OqQk8",
-        "topics": [
-          "L4 Transport vs L7 Application Routing",
-          "Round Robin, Weighted Round Robin, Least Connections",
-          "Health Checking & SSL Termination"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "class RoundRobinLoadBalancer:\n    def __init__(self, backend_servers):\n        self.servers = backend_servers\n        self.index = 0\n\n    def route_request(self):\n        server = self.servers[self.index]\n        self.index = (self.index + 1) % len(self.servers)\n        return server\n\nlb = RoundRobinLoadBalancer([\"10.0.0.1:80\", \"10.0.0.2:80\", \"10.0.0.3:80\"])\nfor _ in range(5):\n    print(\"Routed to:\", lb.route_request())\n"
-        },
-        "detailedNotes": "### Layer 4 vs Layer 7 Load Balancing:\n- **Layer 4 (Transport / TCP/UDP):** Makes routing decisions based only on IP address and TCP port without inspecting HTTP payload. Ultra-high throughput, low CPU overhead (e.g., AWS NLB, HAProxy TCP mode).\n- **Layer 7 (Application / HTTP):** Decodes HTTP headers, cookies, and path URLs (`/api/v1/payments` vs `/static/`). Enables path-based routing, header manipulation, and SSL termination (e.g., AWS ALB, NGINX)."
-      },
-      {
-        "id": "sd-3",
-        "lectureNumber": 3,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L3: Distributed Caching: Cache-Aside, Write-Through & Eviction",
-        "duration": "31:40",
-        "videoId": "iuqZFT8SiiQ",
-        "topics": [
-          "Cache-Aside (Lazy Loading)",
-          "Write-Through vs Write-Back",
-          "Eviction Policies: LRU, LFU, FIFO",
-          "Cache Invalidation & Thundering Herd"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "class CacheAsidePattern:\n    def __init__(self, cache, db):\n        self.cache = cache\n        self.db = db\n\n    def get_user(self, user_id):\n        # 1. Read from Cache\n        val = self.cache.get(user_id)\n        if val is not None:\n            return val, \"CACHE_HIT\"\n        # 2. Cache Miss: Read from DB & Populate Cache\n        val = self.db.get(user_id)\n        self.cache[user_id] = val\n        return val, \"CACHE_MISS\"\n\ncache, db = {}, {\"u1\": \"Alice\", \"u2\": \"Bob\"}\nrepo = CacheAsidePattern(cache, db)\nprint(repo.get_user(\"u1\"))\nprint(repo.get_user(\"u1\"))\n"
-        },
-        "detailedNotes": "### Caching Patterns:\n- **Cache-Aside (Lazy Loading):** App reads from cache; on miss, reads from DB and populates cache. Only requested data is cached.\n- **Write-Through:** App writes to cache and cache writes synchronously to DB. Guarantees consistency, but higher write latency.\n- **Write-Behind (Write-Back):** App writes to cache; cache batches asynchronous writes to DB. High throughput, but potential data loss on crash."
-      },
-      {
-        "id": "sd-4",
-        "lectureNumber": 4,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L4: Database Sharding, Partition Keys & Master-Slave Replication",
-        "duration": "29:50",
-        "videoId": "5faMjKuB9TU",
-        "topics": [
-          "Vertical Partitioning vs Horizontal Sharding",
-          "Shard Key Selection",
-          "Replication Lag & Read Replicas",
-          "Cross-Shard Joins"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "import hashlib\n\nclass DatabaseSharder:\n    def __init__(self, shards):\n        self.shards = shards\n\n    def get_shard(self, user_id: str):\n        # Modulo Sharding on MD5 Hash of Shard Key\n        digest = int(hashlib.md5(user_id.encode()).hexdigest(), 16)\n        return self.shards[digest % len(self.shards)]\n\nsharder = DatabaseSharder([\"db_shard_0\", \"db_shard_1\", \"db_shard_2\"])\nfor uid in [\"usr_101\", \"usr_102\", \"usr_103\", \"usr_104\"]:\n    print(f\"User {uid} mapped to {sharder.get_shard(uid)}\")\n"
-        },
-        "detailedNotes": "### Sharding Considerations:\n1. **Shard Key Choice:** Must distribute reads and writes uniformly across nodes to prevent \"Hot Shards\" (e.g., hashing user IDs instead of timestamps or country codes).\n2. **Replication:** Primary DB handles all Writes; secondary Replicas handle scale-out Reads asynchronously. Application must accommodate potential Replication Lag (Eventual Consistency)."
-      },
-      {
-        "id": "sd-5",
-        "lectureNumber": 5,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L5: Consistent Hashing & Virtual Nodes Distribution",
-        "duration": "32:10",
-        "videoId": "zaRkONvyGr8",
-        "topics": [
-          "Modulo Hash Limitation on Node Failure",
-          "Hash Ring (0 to 2^32 - 1)",
-          "Clockwise Node Search",
-          "Virtual Nodes for Uniform Spread"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "import hashlib\nimport bisect\n\nclass ConsistentHashRing:\n    def __init__(self, nodes=None, replicas=3):\n        self.replicas = replicas\n        self.ring = []\n        self.node_map = {}\n        for n in (nodes or []): self.add_node(n)\n\n    def _hash(self, key):\n        return int(hashlib.md5(key.encode()).hexdigest(), 16)\n\n    def add_node(self, node):\n        for i in range(self.replicas):\n            h = self._hash(f\"{node}:{i}\")\n            bisect.insort(self.ring, h)\n            self.node_map[h] = node\n\n    def get_node(self, key):\n        if not self.ring: return None\n        h = self._hash(key)\n        idx = bisect.bisect_right(self.ring, h)\n        if idx == len(self.ring): idx = 0\n        return self.node_map[self.ring[idx]]\n\nchr = ConsistentHashRing([\"Server-A\", \"Server-B\", \"Server-C\"])\nprint(\"Key 'order_981' goes to:\", chr.get_node(\"order_981\"))\n"
-        },
-        "detailedNotes": "### Consistent Hashing Advantages:\n- In traditional modulo hashing ($K % N$), adding or removing one server remaps nearly $100%$ of all keys, causing a catastrophic cache miss storm.\n- With **Consistent Hashing**, adding or removing a node only reassigns $K/N$ keys on average, leaving the rest undisturbed!"
-      },
-      {
-        "id": "sd-6",
-        "lectureNumber": 6,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L6: Asynchronous Processing & Message Queues (Kafka vs RabbitMQ)",
-        "duration": "27:45",
-        "videoId": "o3XmY7Pz6yA",
-        "topics": [
-          "Message Queue vs Pub/Sub",
-          "Kafka Partitioning & Consumer Groups",
-          "RabbitMQ Exchange Types",
-          "At-least-once Delivery & Idempotency"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "from collections import deque\n\nclass SimpleMessageQueue:\n    def __init__(self):\n        self.queue = deque()\n\n    def produce(self, topic, message):\n        self.queue.append((topic, message))\n        print(f\"[PRODUCER] Published to {topic}: {message}\")\n\n    def consume(self):\n        if self.queue:\n            topic, msg = self.queue.popleft()\n            print(f\"[CONSUMER] Processing {topic}: {msg}\")\n            return msg\n        return None\n\nmq = SimpleMessageQueue()\nmq.produce(\"order_created\", {\"order_id\": 1001, \"amount\": 49.99})\nmq.consume()\n"
-        },
-        "detailedNotes": "### Kafka vs RabbitMQ:\n- **Kafka:** Distributed commit log. High throughput (millions of msgs/sec), sequential disk writes, partition-based ordered delivery, replayable history.\n- **RabbitMQ:** Traditional message broker with complex routing (direct, topic, fanout exchanges). Messages are acknowledged and deleted from queues upon consumption."
-      },
-      {
-        "id": "sd-7",
-        "lectureNumber": 7,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L7: CAP Theorem, PACELC Theorem & Eventual Consistency",
-        "duration": "25:20",
-        "videoId": "k-Yeq8v9k8M",
-        "topics": [
-          "Consistency (Linearizability)",
-          "Availability",
-          "Partition Tolerance",
-          "CP vs AP Systems",
-          "PACELC (Latency vs Consistency)"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "def classify_database(system_name):\n    classifications = {\n        \"HBase\": \"CP: Strong consistency, rejects writes during network partition\",\n        \"Cassandra\": \"AP: Highly available, eventual consistency via tunable quorum\",\n        \"DynamoDB\": \"AP (default) / CP (strong read option)\",\n        \"Spanner\": \"CP: External consistency using TrueTime GPS atomic clocks\"\n    }\n    return classifications.get(system_name, \"Custom Distributed DB\")\n\nfor db in [\"Cassandra\", \"HBase\", \"Spanner\"]:\n    print(f\"{db:10} -> {classify_database(db)}\")\n"
-        },
-        "detailedNotes": "### PACELC Theorem:\nIn a distributed system:\n- **If Partition ($P$):** Choose between **Availability ($A$)** or **Consistency ($C$)**.\n- **Else ($E$):** Choose between **Latency ($L$)** or **Consistency ($C$)**.\nExamples: Cassandra is **PA/EL** (favors availability and low latency); MongoDB is **PC/EC** (favors consistency)."
-      },
-      {
-        "id": "sd-8",
-        "lectureNumber": 8,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L8: Distributed Rate Limiting: Token Bucket & Leaky Bucket",
-        "duration": "30:15",
-        "videoId": "FU4PKb8f8xU",
-        "topics": [
-          "Token Bucket Algorithm",
-          "Leaky Bucket Smoothing",
-          "Sliding Window Counter",
-          "Redis Lua Scripts for Atomic Checks"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "import time\n\nclass TokenBucket:\n    def __init__(self, capacity, fill_rate):\n        self.capacity = capacity\n        self.fill_rate = fill_rate  # tokens per second\n        self.tokens = capacity\n        self.last_fill = time.time()\n\n    def allow_request(self, tokens_needed=1):\n        now = time.time()\n        # Add leaked tokens\n        self.tokens = min(self.capacity, self.tokens + (now - self.last_fill) * self.fill_rate)\n        self.last_fill = now\n        \n        if self.tokens >= tokens_needed:\n            self.tokens -= tokens_needed\n            return True\n        return False\n\nlimiter = TokenBucket(capacity=5, fill_rate=2)\nfor i in range(7):\n    print(f\"Request {i+1}: {'ALLOWED' if limiter.allow_request() else 'RATE_LIMITED'}\")\n"
-        },
-        "detailedNotes": "### Rate Limiting Algorithms:\n- **Token Bucket:** Tokens added at fixed rate up to capacity. Allows bursts of traffic as long as tokens are available.\n- **Leaky Bucket:** Requests enter a FIFO queue and leak out at a constant smooth output rate. Smooths out traffic spikes.\n- **Sliding Window Counter:** Blends current and previous minute request counts to eliminate boundary burst vulnerabilities."
-      },
-      {
-        "id": "sd-9",
-        "lectureNumber": 9,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L9: Content Delivery Networks (CDN) & Anycast Routing",
-        "duration": "22:30",
-        "videoId": "j1X7r8b9yVU",
-        "topics": [
-          "Point of Presence (PoP)",
-          "Push vs Pull CDNs",
-          "BGP Anycast Routing",
-          "Cache Headers (Cache-Control, ETag)"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "# Edge Caching Decision Tree\ndef cdn_cache_policy(headers):\n    cache_control = headers.get(\"Cache-Control\", \"\")\n    if \"no-store\" in cache_control:\n        return \"PASS_TO_ORIGIN\"\n    if \"max-age\" in cache_control:\n        return \"SERVE_FROM_EDGE_OR_FETCH\"\n    return \"DEFAULT_EDGE_CACHE_POLICY\"\n\nprint(\"Static Asset Policy:\", cdn_cache_policy({\"Cache-Control\": \"public, max-age=86400\"}))\n"
-        },
-        "detailedNotes": "### CDN Architecture:\n- CDNs deploy geographically distributed Points of Presence (PoPs) to serve static media (JS, CSS, images, video chunks) from edge servers closest to users.\n- **BGP Anycast:** Multiple edge servers across the globe announce the exact same IP address; the internet routing protocol naturally directs the client to the topologically closest datacenter!"
-      },
-      {
-        "id": "sd-10",
-        "lectureNumber": 10,
-        "subjectId": "system-design",
-        "subjectName": "System Design",
-        "title": "L10: High-Level Architecture Case Study: Designing TinyURL",
-        "duration": "35:40",
-        "videoId": "fMZMm_0ZhK4",
-        "topics": [
-          "Base62 Encoding (62^7 = 3.5 Trillion URLs)",
-          "Counter-based Key Generation Service (KGS)",
-          "Read-Heavy Caching Architecture",
-          "Database Schema & Partitioning"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "CHARS = \"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n\ndef encode_base62(num: int) -> str:\n    if num == 0: return CHARS[0]\n    res = []\n    while num > 0:\n        res.append(CHARS[num % 62])\n        num //= 62\n    return \"\".join(reversed(res))\n\ndef decode_base62(code: str) -> int:\n    num = 0\n    for ch in code:\n        num = num * 62 + CHARS.index(ch)\n    return num\n\nunique_counter = 12519320568\nshort_code = encode_base62(unique_counter)\nprint(f\"ID {unique_counter} -> Short URL: https://tiny.url/{short_code}\")\nprint(f\"Decoded back to ID: {decode_base62(short_code)}\")\n"
-        },
-        "detailedNotes": "### TinyURL System Design Summary:\n1. **Capacity Estimation:** 500M new URLs/month $\rightarrow$ 6 Billion/year. 7 Base62 characters yield $62^7 approx 3.5 \times 10^{12}$ unique URLs (500+ years of capacity).\n2. **Key Generation Service (KGS):** Pre-generates random 7-character strings and marks them in DB to prevent runtime hashing collisions or counter enumeration.\n3. **Storage & Cache:** NoSQL key-value store (DynamoDB/Cassandra) partitioned by short key hash. Memcached/Redis cluster caches top 20% hottest URLs (satisfying 80% of read traffic)."
-      }
-    ]
-  },
-  {
     "id": "lld",
     "title": "Low-Level Design & OOPs (LLD)",
     "code": "CS 402",
@@ -1102,8 +881,8 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
     "instructor": "Shrayansh Jain (Concept && Coding)",
     "icon": "🧩",
     "color": "#F59E0B",
-    "playlistId": "PL6W8uoQQ2c61X_KS28vTrDD5sRhBABJS6",
-    "playlistUrl": "https://www.youtube.com/playlist?list=PL6W8uoQQ2c61X_KS28vTrDD5sRhBABJS6",
+    "playlistId": "PL6W8uoQQ2c61X_9e6Net0WdYZidm7zooW",
+    "playlistUrl": "https://www.youtube.com/playlist?list=PL6W8uoQQ2c61X_9e6Net0WdYZidm7zooW",
     "description": "Master machine-coding rounds and clean object-oriented architecture: SOLID Principles, Strategy, Observer, Decorator, Factory, Singleton, Adapter, Builder, State Pattern, and End-to-End Game Design.",
     "lecturesCount": 10,
     "totalDuration": "4 hrs 50 mins",
@@ -1127,7 +906,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L1: Object-Oriented Design & The 5 SOLID Principles",
         "duration": "26:30",
-        "videoId": "y7e_mO4x2_U",
+        "videoId": "vF9dPveOEyo",
         "topics": [
           "Single Responsibility (SRP)",
           "Open-Closed (OCP)",
@@ -1148,7 +927,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L2: Strategy Design Pattern Explained with Real-World Examples",
         "duration": "24:15",
-        "videoId": "v9ejT8FetMT",
+        "videoId": "PpKvPrl_gRg",
         "topics": [
           "Composition over Inheritance",
           "DriveStrategy Interface",
@@ -1168,7 +947,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L3: Observer Design Pattern & Real-Time Event Notification Engine",
         "duration": "27:40",
-        "videoId": "Ep9_Zcgst38",
+        "videoId": "_BpmfnqjgzQ",
         "topics": [
           "Subject (Observable) Interface",
           "Observer Interface",
@@ -1188,7 +967,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L4: Decorator Pattern with Coffee Shop Billing Problem",
         "duration": "28:50",
-        "videoId": "w6a9MXPtq38",
+        "videoId": "Z9rFlZClYNI",
         "topics": [
           "Base Component vs Decorator Class",
           "Solving Class Explosion Problem",
@@ -1208,7 +987,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L5: Factory Method & Abstract Factory Design Patterns",
         "duration": "31:10",
-        "videoId": "edLzN6B_p-k",
+        "videoId": "dMK4TbG29fk",
         "topics": [
           "Simple Factory vs Factory Method",
           "Abstract Factory for Product Families",
@@ -1227,7 +1006,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L6: Singleton Pattern: Thread-Safe Lazy Initialization",
         "duration": "22:15",
-        "videoId": "V5-7GNeCH6A",
+        "videoId": "CD3meit-WDc",
         "topics": [
           "Private Constructor",
           "Static Instance",
@@ -1247,7 +1026,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L7: Adapter Pattern & Facade Pattern for Legacy Integration",
         "duration": "25:40",
-        "videoId": "2PK704kY7b8",
+        "videoId": "FV3x69rpwm0",
         "topics": [
           "Target Interface vs Adaptee",
           "Object Adapter with Composition",
@@ -1266,7 +1045,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L8: Builder Pattern for Fluent Immutable Object Construction",
         "duration": "26:20",
-        "videoId": "b8r2W7mC8yU",
+        "videoId": "G4Ntl9KzIxY",
         "topics": [
           "Telescoping Constructor Anti-Pattern",
           "Step-by-Step Chaining (Fluent API)",
@@ -1285,7 +1064,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L9: State Pattern & Vending Machine / Order Lifecycle",
         "duration": "29:15",
-        "videoId": "p3Q8r7vM1wA",
+        "videoId": "4xXCoFCDJiQ",
         "topics": [
           "State Interface",
           "Concrete State Transitions",
@@ -1305,7 +1084,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "LLD",
         "title": "L10: LLD Interview Problem: Design a Modular Tic-Tac-Toe Game",
         "duration": "38:30",
-        "videoId": "3m7M8r9b5wU",
+        "videoId": "fODT0ldeBiU",
         "topics": [
           "Board Representation",
           "Player & Piece Hierarchy (PieceX, PieceO)",
@@ -1353,7 +1132,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L1: Functional Units, Von Neumann Architecture & System Bus",
         "duration": "22:15",
-        "videoId": "cdw3PRqRzJw",
+        "videoId": "PT9iWM80PDU",
         "topics": [
           "Von Neumann Stored-Program Concept",
           "CPU Buses: Data, Address, Control",
@@ -1373,7 +1152,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L2: Instruction Formats, Zero/One/Two Address Machines",
         "duration": "25:40",
-        "videoId": "m4Q8r7vM1wA",
+        "videoId": "_CH4cm5PhK8",
         "topics": [
           "Opcode & Operand Fields",
           "0-Address Stack Architecture",
@@ -1393,7 +1172,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L3: CPU Addressing Modes: Immediate, Direct, Indirect & Indexed",
         "duration": "28:10",
-        "videoId": "b8M7r9b5wVU",
+        "videoId": "eObN3u3eAnU",
         "topics": [
           "Effective Address (EA) Computation",
           "Immediate Mode",
@@ -1414,7 +1193,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L4: Instruction Cycle: Fetch, Decode, Execute & Control Unit",
         "duration": "27:30",
-        "videoId": "p3P8r7vM1wA",
+        "videoId": "srlgaJgaxRE",
         "topics": [
           "T-States & Clock Cycles",
           "Micro-operations Sequence",
@@ -1434,7 +1213,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L5: RISC vs CISC Architecture Differences",
         "duration": "21:15",
-        "videoId": "q5W3v8rM1yU",
+        "videoId": "4gNs7B4ZTjc",
         "topics": [
           "Reduced vs Complex Instruction Set",
           "Fixed vs Variable Length Encoding",
@@ -1454,7 +1233,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L6: Pipelining Fundamentals, Clock Period & Speedup Ratio",
         "duration": "31:50",
-        "videoId": "x2M8r9b5wVU",
+        "videoId": "l1vBkZWyELk",
         "topics": [
           "5-Stage Pipeline (IF, ID, EX, MEM, WB)",
           "Non-pipelined vs Pipelined Time",
@@ -1474,7 +1253,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L7: Pipeline Hazards: Structural, Data (RAW/WAR/WAW) & Control",
         "duration": "33:40",
-        "videoId": "v7P3r8wM2yU",
+        "videoId": "qhbgkyi_fbw",
         "topics": [
           "Structural Hazards (Resource Conflict)",
           "Read After Write (RAW) True Dependency",
@@ -1494,7 +1273,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L8: Memory Hierarchy: Locality of Reference & Hit Ratio",
         "duration": "24:20",
-        "videoId": "k7P3r8wM2yA",
+        "videoId": "ZW1gb3h-f9k",
         "topics": [
           "Temporal vs Spatial Locality",
           "Registers -> L1/L2/L3 Cache -> RAM -> Disk",
@@ -1513,7 +1292,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L9: Cache Memory Mapping: Direct, Fully Associative & Set-Associative",
         "duration": "34:10",
-        "videoId": "a6M7r8b9yVU",
+        "videoId": "g0THMDrk_5Y",
         "topics": [
           "Tag, Index / Line Number, Block Offset",
           "Direct Mapping (Modulo Line Count)",
@@ -1533,7 +1312,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "COA",
         "title": "L10: Secondary Storage & RAID Levels (RAID 0, 1, 5, 10)",
         "duration": "26:50",
-        "videoId": "d3Q8r7vM1wA",
+        "videoId": "WAO_W6Hpzyk",
         "topics": [
           "Redundant Array of Independent Disks",
           "RAID 0 (Striping)",
@@ -1602,7 +1381,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L2: Deterministic Finite Automata (DFA) Construction",
         "duration": "26:40",
-        "videoId": "40i44GY654o",
+        "videoId": "LEigAZN6RdY",
         "topics": [
           "DFA 5-Tuple (Q, Sigma, delta, q0, F)",
           "Transition Function",
@@ -1622,7 +1401,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L3: Non-Deterministic Finite Automata (NFA) vs DFA",
         "duration": "24:20",
-        "videoId": "eCd_Uf_c8z0",
+        "videoId": "foYJWWOKpEE",
         "topics": [
           "NFA Transition Function (2^Q)",
           "Epsilon Transitions",
@@ -1641,7 +1420,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L4: Subset Construction Method: Converting NFA to DFA",
         "duration": "29:15",
-        "videoId": "i-fk906wO1U",
+        "videoId": "WdmbZnUesRw",
         "topics": [
           "Powerset of States (2^|Q|)",
           "Epsilon-Closure Calculation",
@@ -1660,7 +1439,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L5: Minimization of DFA (Table Filling / Myhill-Nerode Method)",
         "duration": "28:40",
-        "videoId": "7S_tz1z_5bA",
+        "videoId": "kFJaUtkn9wo",
         "topics": [
           "Distinguishable vs Indistinguishable States",
           "0-Equivalence (Final vs Non-Final)",
@@ -1679,7 +1458,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L6: Regular Expressions & Arden Theorem for State Elimination",
         "duration": "27:10",
-        "videoId": "q6M7r8b9yVU",
+        "videoId": "05YdJlVkwJg",
         "topics": [
           "Arden Theorem (R = Q + RP -> R = QP*)",
           "Converting DFA to Regular Expression",
@@ -1698,7 +1477,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L7: Pumping Lemma for Regular Languages & Non-Regular Proofs",
         "duration": "31:25",
-        "videoId": "aZjYr87r1b8",
+        "videoId": "7lcwlNNCP1E",
         "topics": [
           "Pumping Length (p)",
           "Splitting w = xyz",
@@ -1718,7 +1497,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L8: Context-Free Grammars (CFG), Derivation Trees & Ambiguity",
         "duration": "29:45",
-        "videoId": "m9P3q7vL1wA",
+        "videoId": "LE_7krgRGt8",
         "topics": [
           "Variables, Terminals, Production Rules",
           "Leftmost vs Rightmost Derivations",
@@ -1738,7 +1517,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L9: Pushdown Automata (PDA): Stack Operations",
         "duration": "33:10",
-        "videoId": "b1L6xM7r8yU",
+        "videoId": "0Q9qAM2htII",
         "topics": [
           "7-Tuple PDA Definition",
           "Stack Memory (Push, Pop, No-op)",
@@ -1758,7 +1537,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "TOC",
         "title": "L10: Turing Machines, Chomsky Hierarchy & Halting Problem",
         "duration": "36:20",
-        "videoId": "j2S7bK3V5rA",
+        "videoId": "7GiM_LlzYx0",
         "topics": [
           "Infinite Tape Model & Read/Write Head",
           "Chomsky 4 Language Classes (Type 3 to Type 0)",
@@ -1827,7 +1606,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L2: Lexical Analysis, Token Specification & Lex Tool",
         "duration": "24:40",
-        "videoId": "WfcW68sSrvw",
+        "videoId": "BgNdtk9h8Ok",
         "topics": [
           "Token, Pattern, Lexeme",
           "Regular Expressions in Lex",
@@ -1847,7 +1626,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L3: First and Follow Computation for Parsing Tables",
         "duration": "29:50",
-        "videoId": "1g_wG4Zz8yM",
+        "videoId": "UXYqQ_CJsVE",
         "topics": [
           "First Set Rules",
           "Follow Set Rules",
@@ -1867,7 +1646,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L4: LL(1) Predictive Parsing Table Construction",
         "duration": "31:20",
-        "videoId": "nE9Mv2k4r1U",
+        "videoId": "3_VCoBfrt9c",
         "topics": [
           "LL(1) Condition",
           "Table Entry [A, a] Rules",
@@ -1887,7 +1666,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L5: Bottom-Up Parsing: Shift-Reduce Parsing & Handle Pruning",
         "duration": "26:15",
-        "videoId": "b4R7y9wM2vA",
+        "videoId": "fmd-tDDPonY",
         "topics": [
           "Shift Action",
           "Reduce Action",
@@ -1908,7 +1687,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L6: LR(0) Items & SLR(1) Parsing Table Construction",
         "duration": "32:40",
-        "videoId": "x2M8r9b5wVU",
+        "videoId": "J4ZME5KOB-s",
         "topics": [
           "Augmented Grammar",
           "Closure and GOTO Operations",
@@ -1928,7 +1707,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L7: Canonical LR(1) and LALR(1) Parsers",
         "duration": "34:10",
-        "videoId": "v7P3r8wM2yU",
+        "videoId": "sMxqUQc_jHQ",
         "topics": [
           "LR(1) Items [A -> alpha . beta, a]",
           "LALR(1) Merging Core States",
@@ -1947,7 +1726,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L8: Syntax-Directed Translation (SDT): S-Attributed vs L-Attributed",
         "duration": "28:10",
-        "videoId": "k7P3r8wM2yA",
+        "videoId": "_CloXDbYAAg",
         "topics": [
           "Synthesized Attributes (Bottom-up evaluation)",
           "Inherited Attributes",
@@ -1967,7 +1746,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L9: Intermediate Code Generation: Three-Address Code (3AC)",
         "duration": "27:20",
-        "videoId": "a6M7r8b9yVU",
+        "videoId": "tJUYVGDn0JE",
         "topics": [
           "Quadruples (op, arg1, arg2, res)",
           "Triples (op, arg1, arg2)",
@@ -1987,7 +1766,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Compiler",
         "title": "L10: Code Optimization: Basic Blocks & Control Flow Graphs",
         "duration": "31:15",
-        "videoId": "d3Q8r7vM1wA",
+        "videoId": "clb4tnEm8l4",
         "topics": [
           "Leader Statement Identification Rules",
           "Control Flow Graph (CFG)",
@@ -2000,233 +1779,6 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
           "python": "def constant_folding(instructions):\n    optimized = []\n    constants = {}\n    for inst in instructions:\n        # e.g., t1 = 3 + 5 -> t1 = 8\n        if len(inst) == 5 and inst[3] == \"+\" and inst[2].isdigit() and inst[4].isdigit():\n            val = str(int(inst[2]) + int(inst[4]))\n            constants[inst[0]] = val\n            optimized.append(f\"{inst[0]} = {val}\")\n        else:\n            optimized.append(\" \".join(inst))\n    return optimized\n\ncode = [[\"t1\", \"=\", \"3\", \"+\", \"5\"], [\"x\", \"=\", \"t1\", \"*\", \"2\"]]\nprint(\"Optimized Code:\", constant_folding(code))\n"
         },
         "detailedNotes": "### Identifying Basic Block Leaders:\n1. First statement is a leader.\n2. Any statement that is the target of a conditional or unconditional jump is a leader.\n3. Any statement that immediately follows a jump is a leader."
-      }
-    ]
-  },
-  {
-    "id": "discrete-math",
-    "title": "Discrete Mathematics (DM)",
-    "code": "CS 201",
-    "category": "Foundations & Mathematics",
-    "instructor": "Gate Smashers (Varun Singla)",
-    "icon": "📐",
-    "color": "#3B82F6",
-    "playlistId": "PLxCzCOWd7aiH2wwES9vPWsEL6ipTaUSl3",
-    "playlistUrl": "https://www.youtube.com/playlist?list=PLxCzCOWd7aiH2wwES9vPWsEL6ipTaUSl3",
-    "description": "Foundations of mathematical logic and discrete structures: Propositional & Predicate Logic, Sets & Relations, Functions, Combinatorics, Recurrence Relations, Graph Theory, and Algebraic Groups.",
-    "lecturesCount": 10,
-    "totalDuration": "4 hrs 40 mins",
-    "keyTopics": [
-      "Propositional Logic, Truth Tables & Logical Equivalences",
-      "Predicates, Universal (forall) & Existential (exists) Quantifiers",
-      "Set Theory, Power Sets & Inclusion-Exclusion Principle",
-      "Relations: Equivalence Relations, Partial Orders & Hasse Diagrams",
-      "Functions: Injective, Surjective & Bijective Mappings",
-      "Combinatorics: Permutations, Combinations & Pigeonhole Principle",
-      "Solving Linear Homogeneous Recurrence Relations",
-      "Graph Theory: Handshaking Lemma, Euler & Hamiltonian Circuits",
-      "Trees, Spanning Trees & Planar Graphs (Euler Formula)",
-      "Group Theory: Monoids, Semigroups, Groups & Abelian Groups"
-    ],
-    "lectures": [
-      {
-        "id": "dm-1",
-        "lectureNumber": 1,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L1: Propositional Logic, Truth Tables & Logical Equivalences",
-        "duration": "21:30",
-        "videoId": "w65p53k99m8",
-        "topics": [
-          "Propositions",
-          "Conjunction, Disjunction, Negation",
-          "Implication (p -> q == ~p v q)",
-          "Tautology, Contradiction, Contingency"
-        ],
-        "difficulty": "Beginner",
-        "starterCodes": {
-          "python": "def implies(p, q): return (not p) or q\n\nprint(\"Truth Table for p -> q:\")\nfor p in [True, False]:\n    for q in [True, False]:\n        print(f\"p={p:5} | q={q:5} | p -> q: {implies(p, q)}\")\n"
-        },
-        "detailedNotes": "### Core Logical Equivalences:\n- **Implication:** $p \rightarrow q equiv \neg p lor q$\n- **Contrapositive:** $p \rightarrow q equiv \neg q \rightarrow \neg p$\n- **De Morgan's Laws:** $\neg (p land q) equiv \neg p lor \neg q$, $\neg (p lor q) equiv \neg p land \neg q$"
-      },
-      {
-        "id": "dm-2",
-        "lectureNumber": 2,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L2: Predicates & Quantifiers (Universal & Existential)",
-        "duration": "23:40",
-        "videoId": "m9P3q7vL1wA",
-        "topics": [
-          "Predicate P(x)",
-          "Universal Quantifier (forall)",
-          "Existential Quantifier (exists)",
-          "Negation of Quantified Statements"
-        ],
-        "difficulty": "Beginner",
-        "starterCodes": {
-          "python": "domain = [2, 4, 6, 8]\n# forall x, P(x): x is even\nall_even = all(x % 2 == 0 for x in domain)\n# exists x, Q(x): x > 5\nexists_gt_5 = any(x > 5 for x in domain)\nprint(\"All even:\", all_even, \"| Exists > 5:\", exists_gt_5)\n"
-        },
-        "detailedNotes": "### Negating Quantifiers:\n- $\neg (\forall x P(x)) equiv exists x \neg P(x)$\n- $\neg (exists x P(x)) equiv \forall x \neg P(x)$"
-      },
-      {
-        "id": "dm-3",
-        "lectureNumber": 3,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L3: Set Theory, Power Sets & Inclusion-Exclusion Principle",
-        "duration": "25:15",
-        "videoId": "b1L6xM7r8yU",
-        "topics": [
-          "Subsets & Power Sets (|P(A)| = 2^n)",
-          "Cartesian Products",
-          "Principle of Inclusion-Exclusion for 2 & 3 sets"
-        ],
-        "difficulty": "Beginner",
-        "starterCodes": {
-          "python": "def pie_3_sets(a, b, c, ab, bc, ac, abc):\n    return a + b + c - ab - bc - ac + abc\n\nprint(\"Total Students in at least one club:\", pie_3_sets(50, 40, 30, 20, 15, 10, 5))\n"
-        },
-        "detailedNotes": "### Inclusion-Exclusion Principle:\n$$|A cup B cup C| = |A| + |B| + |C| - |A cap B| - |B cap C| - |A cap C| + |A cap B cap C|$$"
-      },
-      {
-        "id": "dm-4",
-        "lectureNumber": 4,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L4: Relations: Reflexive, Symmetric, Transitive & Posets",
-        "duration": "31:20",
-        "videoId": "7S_tz1z_5bA",
-        "topics": [
-          "Equivalence Relation",
-          "Partial Order Relation (Reflexive, Antisymmetric, Transitive)",
-          "Hasse Diagrams",
-          "Total Order"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "def is_equivalence(relation, domain):\n    is_refl = all((x, x) in relation for x in domain)\n    is_symm = all((y, x) in relation for (x, y) in relation)\n    is_trans = True\n    for (x, y) in relation:\n        for (a, b) in relation:\n            if y == a and (x, b) not in relation: is_trans = False\n    return is_refl and is_symm and is_trans\n\ndom = {1, 2, 3}\nrel = {(1, 1), (2, 2), (3, 3), (1, 2), (2, 1)}\nprint(\"Is Equivalence Relation:\", is_equivalence(rel, dom))\n"
-        },
-        "detailedNotes": "### Relations Summary:\n- **Equivalence Relation:** Reflexive, Symmetric, and Transitive.\n- **Partial Order (Poset):** Reflexive, Anti-symmetric, and Transitive."
-      },
-      {
-        "id": "dm-5",
-        "lectureNumber": 5,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L5: Functions: Injective (1-to-1), Surjective (Onto) & Bijective",
-        "duration": "24:50",
-        "videoId": "j2S7bK3V5rA",
-        "topics": [
-          "Injective Function Condition",
-          "Surjective Function Condition",
-          "Bijective Inverse Function",
-          "Counting Total Functions (n^m)"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "# Counting functions from Set A (|A|=m) to Set B (|B|=n)\ndef count_functions(m, n):\n    total = n ** m\n    one_to_one = 1\n    if m <= n:\n        for i in range(m): one_to_one *= (n - i)\n    else:\n        one_to_one = 0\n    return total, one_to_one\n\nprint(\"Total & Injective Functions (|A|=3, |B|=4):\", count_functions(3, 4))\n"
-        },
-        "detailedNotes": "### Function Properties:\n- **Injective:** $f(a) = f(b) implies a = b$. Requires $|A| le |B|$.\n- **Surjective:** For every $b in B$, $exists a in A$ such that $f(a) = b$. Requires $|A| ge |B|$.\n- **Bijective:** Both Injective and Surjective. Inverse function $f^{-1}$ exists!"
-      },
-      {
-        "id": "dm-6",
-        "lectureNumber": 6,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L6: Combinatorics: Permutations, Combinations & Pigeonhole Principle",
-        "duration": "28:10",
-        "videoId": "q6M7r8b9yVU",
-        "topics": [
-          "P(n, r) and C(n, r)",
-          "Pigeonhole Principle (PHP)",
-          "Generalized Pigeonhole Principle (ceil(N/k))"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "import math\n\ndef min_students_for_same_grade(students, grades=5):\n    # Generalized PHP: ceil(N / k)\n    return math.ceil(students / grades)\n\nprint(\"In a class of 32 students with 5 grades, at least:\", min_students_for_same_grade(32, 5), \"receive the same grade.\")\n"
-        },
-        "detailedNotes": "### Generalized Pigeonhole Principle:\nIf $N$ items are put into $k$ boxes, then at least one box must contain at least $lceil N / k \rceil$ items."
-      },
-      {
-        "id": "dm-7",
-        "lectureNumber": 7,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L7: Recurrence Relations: Linear Homogeneous Solutions",
-        "duration": "31:40",
-        "videoId": "aZjYr87r1b8",
-        "topics": [
-          "Characteristic Equation Method",
-          "Distinct Roots",
-          "Repeated Roots",
-          "Fibonacci Closed-Form (Binet Formula)"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "import math\n\n# Binet's closed form for Fibonacci\ndef fibonacci_closed_form(n):\n    phi = (1 + math.sqrt(5)) / 2\n    psi = (1 - math.sqrt(5)) / 2\n    return round((phi**n - psi**n) / math.sqrt(5))\n\nprint(\"Fibonacci(10) via closed form:\", fibonacci_closed_form(10))\n"
-        },
-        "detailedNotes": "### Solving $a_n = c_1 a_{n-1} + c_2 a_{n-2}$:\nForm characteristic equation: $r^2 - c_1 r - c_2 = 0$.\n- Distinct real roots $r_1, r_2$: $a_n = A r_1^n + B r_2^n$.\n- Repeated root $r_1 = r_2 = r$: $a_n = (A + Bn) r^n$."
-      },
-      {
-        "id": "dm-8",
-        "lectureNumber": 8,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L8: Graph Theory: Handshaking Lemma, Euler & Hamiltonian Graphs",
-        "duration": "29:30",
-        "videoId": "b4R7y9wM2vA",
-        "topics": [
-          "Handshaking Lemma (Sum of Degrees = 2|E|)",
-          "Number of Odd Degree Vertices is Even",
-          "Euler Circuit (All degrees even)",
-          "Hamiltonian Cycles"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "def has_euler_circuit(adj_list):\n    # Connected + every vertex has even degree\n    return all(len(neighbors) % 2 == 0 for neighbors in adj_list.values())\n\ngraph = {\"A\": [\"B\", \"C\"], \"B\": [\"A\", \"C\"], \"C\": [\"A\", \"B\"]}\nprint(\"Graph has Euler Circuit:\", has_euler_circuit(graph))\n"
-        },
-        "detailedNotes": "### The Handshaking Lemma:\n$$sum_{v in V} \text{deg}(v) = 2 |E|$$\nDirect Corollary: In any graph, the count of vertices with odd degree must be an **even** number!"
-      },
-      {
-        "id": "dm-9",
-        "lectureNumber": 9,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L9: Trees, Spanning Trees & Planar Graphs (Euler Formula)",
-        "duration": "32:10",
-        "videoId": "x2M8r9b5wVU",
-        "topics": [
-          "Tree Properties (|E| = |V| - 1)",
-          "Planar Graphs",
-          "Euler Planar Formula: V - E + R = 2",
-          "K5 and K3,3 Kuratowski Theorem"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "def planar_faces(v, e):\n    # V - E + R = 2 => R = 2 - V + E\n    return 2 - v + e\n\nprint(\"Faces in connected planar graph (V=6, E=9):\", planar_faces(6, 9))\n"
-        },
-        "detailedNotes": "### Planar Graphs:\nA graph is planar if it can be drawn in a plane without any intersecting edges.\n- **Euler's Formula:** $V - E + R = 2$ (where $R$ is number of regions/faces).\n- For simple planar graphs with $V ge 3$: $E le 3V - 6$."
-      },
-      {
-        "id": "dm-10",
-        "lectureNumber": 10,
-        "subjectId": "discrete-math",
-        "subjectName": "Discrete Math",
-        "title": "L10: Group Theory: Monoids, Semigroups, Groups & Abelian Groups",
-        "duration": "33:15",
-        "videoId": "v7P3r8wM2yU",
-        "topics": [
-          "Closure Property",
-          "Associativity (Semigroup)",
-          "Identity Element (Monoid)",
-          "Inverse Element (Group)",
-          "Commutativity (Abelian Group)"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "properties = [\n    (\"Groupoid\", \"Closure only\"),\n    (\"Semigroup\", \"Closure + Associativity\"),\n    (\"Monoid\", \"Closure + Associativity + Identity element\"),\n    (\"Group\", \"Closure + Associativity + Identity + Inverses for all elements\"),\n    (\"Abelian Group\", \"Group + Commutative property (a * b = b * a)\")\n]\nfor p, desc in properties: print(f\"{p:15} -> {desc}\")\n"
-        },
-        "detailedNotes": "### Group Axioms $(G, *)$:\n1. **Closure:** $\forall a, b in G, a * b in G$.\n2. **Associativity:** $\forall a, b, c in G, (a * b) * c = a * (b * c)$.\n3. **Identity:** $exists e in G$ such that $\forall a in G, a * e = e * a = a$.\n4. **Inverse:** $\forall a in G, exists a^{-1} in G$ such that $a * a^{-1} = e$."
       }
     ]
   },
@@ -2263,7 +1815,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Software Eng",
         "title": "L1: Software Engineering Process, SDLC Phases & Life Cycles",
         "duration": "18:40",
-        "videoId": "Q_g6mF8z9yM",
+        "videoId": "ASrMUd0p9fE",
         "topics": [
           "Software Crisis & Motivation",
           "Feasibility Study",
@@ -2283,7 +1835,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Software Eng",
         "title": "L2: Classical SDLC Models: Waterfall vs Spiral (Risk-Driven)",
         "duration": "22:15",
-        "videoId": "m9P3q7vL1wA",
+        "videoId": "y2CnstDLhXM",
         "topics": [
           "Classical Waterfall vs Iterative Waterfall",
           "Prototyping Model",
@@ -2303,7 +1855,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Software Eng",
         "title": "L3: Agile Methodologies & The Scrum Framework",
         "duration": "25:30",
-        "videoId": "b1L6xM7r8yU",
+        "videoId": "xef_bCjoRCk",
         "topics": [
           "Agile Manifesto Values",
           "Scrum Roles (Product Owner, Scrum Master, Dev Team)",
@@ -2341,7 +1893,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Software Eng",
         "title": "L5: Software Architecture: Monolith vs Microservices",
         "duration": "28:10",
-        "videoId": "j2S7bK3V5rA",
+        "videoId": "CdBtNQZH8a4",
         "topics": [
           "Monolithic Architecture",
           "Microservices Distributed Services",
@@ -2361,7 +1913,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Software Eng",
         "title": "L6: Modular Design: Cohesion Types vs Coupling Types",
         "duration": "27:40",
-        "videoId": "q6M7r8b9yVU",
+        "videoId": "NweTzHYBgYU",
         "topics": [
           "Goal: High Cohesion & Low Coupling",
           "Cohesion Levels (Functional down to Coincidental)",
@@ -2399,7 +1951,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Software Eng",
         "title": "L8: White-Box Testing: Cyclomatic Complexity & Basis Path Testing",
         "duration": "29:45",
-        "videoId": "b4R7y9wM2vA",
+        "videoId": "cEGh6YK_XCs",
         "topics": [
           "Control Flow Graph (CFG)",
           "McCabe Cyclomatic Complexity Formulas (V(G) = E - N + 2P)",
@@ -2418,7 +1970,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Software Eng",
         "title": "L9: Software Maintenance, Refactoring & Technical Debt",
         "duration": "21:10",
-        "videoId": "x2M8r9b5wVU",
+        "videoId": "nulFv99VBGs",
         "topics": [
           "Corrective, Adaptive, Perfective, Preventive Maintenance",
           "Code Smells & Refactoring",
@@ -2437,7 +1989,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Software Eng",
         "title": "L10: Modern CI/CD Pipelines & DevOps Automation",
         "duration": "27:50",
-        "videoId": "v7P3r8wM2yU",
+        "videoId": "gLptmcuCx6Q",
         "topics": [
           "Continuous Integration (CI)",
           "Continuous Delivery vs Deployment (CD)",
@@ -2460,8 +2012,8 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
     "instructor": "Kunal Kushwaha (DevOps Bootcamp)",
     "icon": "🚀",
     "color": "#06B6D4",
-    "playlistId": "PL9gnSGHSqcnqWM4O5w4nQBGnviQcekgDF",
-    "playlistUrl": "https://www.youtube.com/playlist?list=PL9gnSGHSqcnqWM4O5w4nQBGnviQcekgDF",
+    "playlistId": "PL9gnSGHSqcnoqBXdMwUTRod4Gi3eac2Ak",
+    "playlistUrl": "https://www.youtube.com/playlist?list=PL9gnSGHSqcnoqBXdMwUTRod4Gi3eac2Ak",
     "description": "Modern infrastructure engineering from code to cloud: Linux Shell, Git Flow, Docker Architecture, Multi-Stage Builds, Docker Compose, Kubernetes Pods/Services/Ingress, Terraform (IaC), and GitHub Actions CI/CD.",
     "lecturesCount": 10,
     "totalDuration": "5 hrs 10 mins",
@@ -2485,7 +2037,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DevOps",
         "title": "L1: DevOps Culture, CI/CD Lifecycle & Cloud Infrastructure",
         "duration": "25:20",
-        "videoId": "1a2b3c4d5eF",
+        "videoId": "AknbizcLq4w",
         "topics": [
           "DevOps Principles (CAMS)",
           "Immutable Infrastructure",
@@ -2505,7 +2057,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DevOps",
         "title": "L2: Linux Shell Essentials: Permissions, Systemd & Bash Scripting",
         "duration": "32:40",
-        "videoId": "m9P3q7vL1wA",
+        "videoId": "CeCah9nD9XE",
         "topics": [
           "Chmod (Octal Notation 755)",
           "Chown & User Groups",
@@ -2526,7 +2078,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DevOps",
         "title": "L3: Version Control with Git: Branching, Rebasing & Cherry-Pick",
         "duration": "28:15",
-        "videoId": "b1L6xM7r8yU",
+        "videoId": "mAFoROnOfHs",
         "topics": [
           "Git Objects (Blobs, Trees, Commits)",
           "Merge vs Rebase",
@@ -2566,7 +2118,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DevOps",
         "title": "L5: Docker Networking & Persistent Volumes",
         "duration": "26:50",
-        "videoId": "j2S7bK3V5rA",
+        "videoId": "p2PH_YPCsis",
         "topics": [
           "Bridge, Host, None, Overlay Networks",
           "Named Volumes vs Bind Mounts",
@@ -2585,7 +2137,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DevOps",
         "title": "L6: Docker Compose: Multi-Service Application Orchestration",
         "duration": "30:20",
-        "videoId": "q6M7r8b9yVU",
+        "videoId": "SXwC9fSwct8",
         "topics": [
           "docker-compose.yml Syntax",
           "Service Dependencies (depends_on)",
@@ -2625,7 +2177,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DevOps",
         "title": "L8: Kubernetes Deployments, Services & Ingress Controllers",
         "duration": "35:15",
-        "videoId": "b4R7y9wM2vA",
+        "videoId": "Krpb44XR0bk",
         "topics": [
           "Deployment Manifests",
           "Rolling Updates & Rollbacks",
@@ -2645,7 +2197,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DevOps",
         "title": "L9: Infrastructure as Code (IaC) with Terraform Fundamentals",
         "duration": "31:30",
-        "videoId": "x2M8r9b5wVU",
+        "videoId": "-MI00PM6m5Y",
         "topics": [
           "HashiCorp Configuration Language (HCL)",
           "Providers & Resources",
@@ -2665,7 +2217,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "DevOps",
         "title": "L10: GitHub Actions: Automated CI/CD Pipelines from Scratch",
         "duration": "29:40",
-        "videoId": "v7P3r8wM2yU",
+        "videoId": "R8_veQiYBjI",
         "topics": [
           "Workflow YAML Syntax",
           "Events (push, pull_request)",
@@ -2681,233 +2233,6 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
     ]
   },
   {
-    "id": "ml-ai",
-    "title": "Machine Learning & AI Foundations",
-    "code": "CS 404",
-    "category": "Artificial Intelligence & Data",
-    "instructor": "Krish Naik & Andrew Ng",
-    "icon": "🤖",
-    "color": "#8B5CF6",
-    "playlistId": "PLZoTAELRMXVPBTrWtJkn3wWQxZkmTXGwe",
-    "playlistUrl": "https://www.youtube.com/playlist?list=PLZoTAELRMXVPBTrWtJkn3wWQxZkmTXGwe",
-    "description": "Foundational machine learning algorithms and neural network architectures: Supervised vs Unsupervised Paradigms, Gradient Descent, Linear & Logistic Regression, Decision Trees, Random Forests, Support Vector Machines, K-Means Clustering, PCA, and Neural Networks.",
-    "lecturesCount": 10,
-    "totalDuration": "5 hrs 20 mins",
-    "keyTopics": [
-      "Machine Learning Taxonomy: Supervised, Unsupervised & Reinforcement",
-      "Data Preprocessing, Feature Scaling (Standard vs MinMax) & Encoding",
-      "Linear Regression from Scratch with Gradient Descent Optimization",
-      "Logistic Regression, Sigmoid Activation & Classification Metrics",
-      "Decision Trees: Entropy, Information Gain & Gini Impurity",
-      "Ensemble Learning: Bagging (Random Forest) vs Boosting (XGBoost)",
-      "Support Vector Machines (SVM): Hyperplanes & Kernel Trick",
-      "K-Means Clustering: WCSS & Elbow Method for Optimal K",
-      "Principal Component Analysis (PCA) for Dimensionality Reduction",
-      "Neural Networks: Multi-Layer Perceptrons & Backpropagation Calculus"
-    ],
-    "lectures": [
-      {
-        "id": "ml-1",
-        "lectureNumber": 1,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L1: Machine Learning Paradigms: Supervised, Unsupervised & RL",
-        "duration": "22:15",
-        "videoId": "i_LwzRVP7bg",
-        "topics": [
-          "Supervised Learning (Regression, Classification)",
-          "Unsupervised Learning (Clustering, Dimension Reduction)",
-          "Reinforcement Learning (Agent, Environment, Reward)"
-        ],
-        "difficulty": "Beginner",
-        "starterCodes": {
-          "python": "paradigms = {\n    \"Supervised\": \"Labeled dataset (X, y) -> Predict house prices or spam email\",\n    \"Unsupervised\": \"Unlabeled dataset (X) -> Customer segmentation, anomaly detection\",\n    \"Reinforcement\": \"Reward-based feedback loop -> Game playing (Chess/Go), robotics\"\n}\nfor k, v in paradigms.items(): print(f\"[{k}] {v}\")\n"
-        },
-        "detailedNotes": "### Core Paradigms:\n- **Supervised Learning:** Algorithms learn a mapping function $f: X \rightarrow y$ from paired input-output training samples.\n- **Unsupervised Learning:** Finds intrinsic patterns, clusters, or lower-dimensional representations in unannotated data.\n- **Reinforcement Learning:** An agent interacts with an environment, learning an optimal policy $pi(a|s)$ to maximize cumulative discounted reward."
-      },
-      {
-        "id": "ml-2",
-        "lectureNumber": 2,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L2: Exploratory Data Analysis (EDA) & Feature Scaling",
-        "duration": "26:40",
-        "videoId": "m9P3q7vL1wA",
-        "topics": [
-          "Handling Missing Values",
-          "Outlier Detection (IQR)",
-          "StandardScaler (Z-Score) vs MinMaxScaler",
-          "One-Hot Encoding"
-        ],
-        "difficulty": "Beginner",
-        "starterCodes": {
-          "python": "import math\n\ndef standard_scaler(values):\n    mean = sum(values) / len(values)\n    variance = sum((x - mean) ** 2 for x in values) / len(values)\n    std_dev = math.sqrt(variance)\n    return [(x - mean) / std_dev for x in values]\n\ndata = [10, 20, 30, 40, 50]\nprint(\"Normalized Z-scores:\", standard_scaler(data))\n"
-        },
-        "detailedNotes": "### Feature Scaling:\n- **Standardization (Z-Score):** $z = \frac{x - mu}{sigma}$. Centers data with mean 0 and variance 1. Essential for algorithms relying on Euclidean distance (KNN, SVM, K-Means) or gradient descent.\n- **Min-Max Normalization:** $x_{\text{norm}} = \frac{x - x_{\text{min}}}{x_{\text{max}} - x_{\text{min}}}$. Bounds values to $[0, 1]$."
-      },
-      {
-        "id": "ml-3",
-        "lectureNumber": 3,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L3: Linear Regression: Cost Function & Gradient Descent",
-        "duration": "34:10",
-        "videoId": "b1L6xM7r8yU",
-        "topics": [
-          "Hypothesis Function (h(x) = wx + b)",
-          "Mean Squared Error (MSE) Loss",
-          "Batch Gradient Descent Partial Derivatives",
-          "Learning Rate (alpha)"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "def gradient_descent(x, y, lr=0.01, epochs=500):\n    w, b = 0.0, 0.0\n    n = len(x)\n    for _ in range(epochs):\n        y_pred = [w * xi + b for xi in x]\n        dw = (-2 / n) * sum(xi * (yi - y_hat) for xi, yi, y_hat in zip(x, y, y_pred))\n        db = (-2 / n) * sum((yi - y_hat) for yi, y_hat in zip(y, y_pred))\n        w -= lr * dw\n        b -= lr * db\n    return w, b\n\nx = [1, 2, 3, 4, 5]\ny = [2, 4, 6, 8, 10]\nw, b = gradient_descent(x, y)\nprint(f\"Fitted Model: y = {w:.2f}x + {b:.2f}\")\n"
-        },
-        "detailedNotes": "### Gradient Descent Updates:\n$$J(w, b) = \frac{1}{N} sum_{i=1}^N (y^{(i)} - (w x^{(i)} + b))^2$$\n$$w := w - alpha \frac{partial J}{partial w}, quad b := b - alpha \frac{partial J}{partial b}$$"
-      },
-      {
-        "id": "ml-4",
-        "lectureNumber": 4,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L4: Logistic Regression, Sigmoid Function & Classification Metrics",
-        "duration": "31:20",
-        "videoId": "7S_tz1z_5bA",
-        "topics": [
-          "Sigmoid Function (1 / (1 + e^-z))",
-          "Binary Cross-Entropy Loss",
-          "Confusion Matrix (TP, FP, TN, FN)",
-          "Precision, Recall, F1-Score & ROC-AUC"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "import math\n\ndef sigmoid(z): return 1.0 / (1.0 + math.exp(-z))\n\ndef f1_score(tp, fp, fn):\n    precision = tp / (tp + fp) if (tp + fp) > 0 else 0\n    recall = tp / (tp + fn) if (tp + fn) > 0 else 0\n    f1 = (2 * precision * recall) / (precision + recall) if (precision + recall) > 0 else 0\n    return precision, recall, f1\n\np, r, f1 = f1_score(80, 10, 20)\nprint(f\"Precision: {p:.2f}, Recall: {r:.2f}, F1: {f1:.2f}\")\n"
-        },
-        "detailedNotes": "### Classification Metrics:\n- **Precision:** $\frac{\text{TP}}{\text{TP} + \text{FP}}$ (Quality of positive predictions; critical in spam detection).\n- **Recall:** $\frac{\text{TP}}{\text{TP} + \text{FN}}$ (Completeness of positive predictions; critical in cancer detection).\n- **F1-Score:** Harmonic mean of Precision and Recall: $\frac{2 \times P \times R}{P + R}$."
-      },
-      {
-        "id": "ml-5",
-        "lectureNumber": 5,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L5: Decision Trees: Entropy, Information Gain & Gini Impurity",
-        "duration": "33:45",
-        "videoId": "j2S7bK3V5rA",
-        "topics": [
-          "Shannon Entropy Formula",
-          "Information Gain (ID3 Algorithm)",
-          "Gini Impurity (CART Algorithm)",
-          "Overfitting & Tree Pruning"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "import math\n\ndef entropy(probabilities):\n    return -sum(p * math.log2(p) for p in probabilities if p > 0)\n\n# 9 positive, 5 negative samples\ntotal = 14\nent = entropy([9 / total, 5 / total])\nprint(f\"Entropy of dataset: {ent:.4f} bits\")\n"
-        },
-        "detailedNotes": "### Splitting Criteria:\n- **Entropy:** $H(S) = - sum_{i=1}^c p_i log_2(p_i)$\n- **Information Gain:** $IG(S, A) = H(S) - sum_{v} \frac{|S_v|}{|S|} H(S_v)$\n- **Gini Impurity:** $Gini(S) = 1 - sum_{i=1}^c p_i^2$ (computationally faster than Entropy because no logarithm is required)."
-      },
-      {
-        "id": "ml-6",
-        "lectureNumber": 6,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L6: Ensemble Learning: Bagging (Random Forest) vs Boosting (XGBoost)",
-        "duration": "35:10",
-        "videoId": "q6M7r8b9yVU",
-        "topics": [
-          "Bootstrap Aggregating (Bagging)",
-          "Random Subspace Feature Selection",
-          "Boosting (Sequential Error Correction)",
-          "AdaBoost & Gradient Boosting"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "ensemble_comparison = {\n    \"Bagging (Random Forest)\": \"Trains parallel independent trees on random data subsets with replacement. Reduces Variance.\",\n    \"Boosting (XGBoost/AdaBoost)\": \"Trains sequential trees where each subsequent tree corrects errors of predecessors. Reduces Bias.\"\n}\nfor name, desc in ensemble_comparison.items(): print(f\"[{name}] {desc}\")\n"
-        },
-        "detailedNotes": "### Bagging vs Boosting:\n- **Bagging (Random Forest):** High-depth trees trained in parallel on bootstrap samples. Aggregates results via majority voting or averaging. Primarily reduces **Variance** (overfitting).\n- **Boosting (GBDT, XGBoost):** Shallow trees (weak learners) trained sequentially, focusing on misclassified instances from prior rounds. Primarily reduces **Bias**."
-      },
-      {
-        "id": "ml-7",
-        "lectureNumber": 7,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L7: Support Vector Machines (SVM) & The Kernel Trick",
-        "duration": "31:20",
-        "videoId": "aZjYr87r1b8",
-        "topics": [
-          "Maximum Margin Hyperplane",
-          "Support Vectors",
-          "Soft Margin & Slack Variable (C)",
-          "Kernel Functions (RBF, Polynomial)"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "print(\"SVM Kernel Trick: Computes inner products in high-dimensional feature space without explicitly mapping vectors!\")\n"
-        },
-        "detailedNotes": "### SVM & Kernel Trick:\n- SVM finds the optimal hyperplane that maximizes the geometric margin between two classes.\n- **The Kernel Trick:** Replaces expensive high-dimensional coordinates $phi(x) cdot phi(z)$ with kernel functions $K(x, z) = exp(-gamma ||x - z||^2)$ (Radial Basis Function / RBF), allowing non-linear separation in $O(D)$ time!"
-      },
-      {
-        "id": "ml-8",
-        "lectureNumber": 8,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L8: K-Means Clustering: WCSS & The Elbow Method",
-        "duration": "28:15",
-        "videoId": "b4R7y9wM2vA",
-        "topics": [
-          "Centroid Initialization",
-          "Assignment & Update Steps",
-          "Within-Cluster Sum of Squares (WCSS)",
-          "K-Means++ Initialization"
-        ],
-        "difficulty": "Intermediate",
-        "starterCodes": {
-          "python": "def euclidean_dist(p1, p2):\n    return sum((a - b) ** 2 for a, b in zip(p1, p2)) ** 0.5\n\nprint(\"Distance between (1, 2) and (4, 6):\", euclidean_dist((1, 2), (4, 6)))\n"
-        },
-        "detailedNotes": "### K-Means Algorithm:\n1. Initialize $K$ cluster centroids (preferably using K-Means++ to spread starting points).\n2. Assign each data point to its nearest centroid.\n3. Recompute centroid positions as the arithmetic mean of all assigned points.\n4. Repeat until centroid locations converge."
-      },
-      {
-        "id": "ml-9",
-        "lectureNumber": 9,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L9: Dimensionality Reduction: Principal Component Analysis (PCA)",
-        "duration": "32:30",
-        "videoId": "x2M8r9b5wVU",
-        "topics": [
-          "Curse of Dimensionality",
-          "Covariance Matrix Calculation",
-          "Eigenvalues & Eigenvectors",
-          "Explained Variance Ratio"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "print(\"PCA projects D-dimensional data onto orthogonal axes that maximize variance!\")\n"
-        },
-        "detailedNotes": "### Steps in PCA:\n1. Standardize the $D$-dimensional dataset.\n2. Compute the $D \times D$ Covariance Matrix.\n3. Compute eigenvectors and eigenvalues of the covariance matrix.\n4. Sort eigenvalues in descending order and select top $k$ eigenvectors to form transformation matrix $W$.\n5. Project original dataset $X$ onto new $k$-dimensional subspace: $Y = XW$."
-      },
-      {
-        "id": "ml-10",
-        "lectureNumber": 10,
-        "subjectId": "ml-ai",
-        "subjectName": "ML & AI",
-        "title": "L10: Deep Learning Foundations: Artificial Neural Networks (ANN)",
-        "duration": "38:50",
-        "videoId": "v7P3r8wM2yU",
-        "topics": [
-          "Perceptron Model",
-          "Multi-Layer Perceptron (MLP)",
-          "Activation Functions (ReLU, Sigmoid, Softmax)",
-          "Backpropagation & Chain Rule"
-        ],
-        "difficulty": "Advanced",
-        "starterCodes": {
-          "python": "import math\n\ndef relu(x): return max(0.0, x)\ndef softmax(logits):\n    exp_vals = [math.exp(x) for x in logits]\n    sum_exp = sum(exp_vals)\n    return [x / sum_exp for x in exp_vals]\n\nprint(\"Softmax of [2.0, 1.0, 0.1]:\", [round(p, 3) for p in softmax([2.0, 1.0, 0.1])])\n"
-        },
-        "detailedNotes": "### Backpropagation Core Equation:\nUsing the calculus chain rule, the gradient of the loss with respect to weight $w_{ij}$ in layer $l$ is:\n$$\frac{partial L}{partial w_{ij}} = \frac{partial L}{partial z_j} \times \frac{partial z_j}{partial w_{ij}} = delta_j \times a_i$$\nwhere $delta_j$ is backpropagated backward from the output layer to all preceding hidden layers!"
-      }
-    ]
-  },
-  {
     "id": "dp-masterclass",
     "title": "Dynamic Programming (DP) Masterclass",
     "code": "DSA 401",
@@ -2915,8 +2240,8 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
     "instructor": "Take U Forward (Striver)",
     "icon": "🧩",
     "color": "from-amber-500/20 to-orange-500/20 border-amber-500/30 text-amber-300",
-    "playlistId": "PLgUwDviBIf0qUlt5SRMgi83hLGYVSGnTL",
-    "playlistUrl": "https://www.youtube.com/playlist?list=PLgUwDviBIf0qUlt5SRMgi83hLGYVSGnTL",
+    "playlistId": "PLgUwDviBIf0qUlt5H_kiKYaNSqJ81PMMY",
+    "playlistUrl": "https://www.youtube.com/playlist?list=PLgUwDviBIf0qUlt5H_kiKYaNSqJ81PMMY",
     "description": "World-renowned, industry-standard 56-video Dynamic Programming series by Striver. Master 1D DP, 2D Grid DP, Subsequences / Knapsack, String DP (LCS), Longest Increasing Subsequence (LIS), Partition DP (MCM), and DP on Stocks.",
     "lecturesCount": 16,
     "totalDuration": "14 hrs 30 mins",
@@ -2980,7 +2305,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 3 & 4: 1D DP - Frog Jump with Energy & Frog Jump with K Distance",
         "duration": "31:10",
-        "videoId": "geXgvhUXAzo",
+        "videoId": "EgG3jsGoPvQ",
         "topics": [
           "Frog Jump Geek",
           "Minimum Cost Path",
@@ -3022,7 +2347,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 7: 2D DP - Ninja Training (State Machine Matrix DP)",
         "duration": "42:15",
-        "videoId": "AE39gJFsPus",
+        "videoId": "AE39gJYuRog",
         "topics": [
           "Multi-State Transitions",
           "Task Rotation Constraint",
@@ -3043,7 +2368,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 8 & 9: 2D Grid DP - Grid Unique Paths & Maze Obstacles",
         "duration": "39:50",
-        "videoId": "sdE0A2OxOfw",
+        "videoId": "sdE0A2Oxofw",
         "topics": [
           "Unique Paths (LeetCode #62)",
           "Unique Paths II (Obstacles #63)",
@@ -3085,7 +2410,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 11: 2D Grid DP - Triangle Fixed Starting to Variable Ending Path",
         "duration": "28:15",
-        "videoId": "SrP-PilsYC0",
+        "videoId": "SrP-PiLSYC0",
         "topics": [
           "Triangle Minimum Path Sum (LeetCode #120)",
           "Bottom-Up Tabulation Advantage",
@@ -3146,7 +2471,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 19: DP on Subsequences - 0/1 Knapsack Problem Masterclass",
         "duration": "42:30",
-        "videoId": "GqOmJHQf15g",
+        "videoId": "GqOmJHQZivw",
         "topics": [
           "0/1 Knapsack Problem",
           "Capacity Constraint",
@@ -3167,7 +2492,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 20 & 21: DP on Subsequences - Minimum Coins to Make Change & Target Sum",
         "duration": "44:10",
-        "videoId": "ogwBE8NITcg",
+        "videoId": "myPeWb3Y68A",
         "topics": [
           "Coin Change I (LeetCode #322)",
           "Coin Change II (LeetCode #518)",
@@ -3188,7 +2513,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 25 & 26: DP on Strings - Longest Common Subsequence (LCS) & Print LCS",
         "duration": "50:40",
-        "videoId": "NPZn9jBrX8g",
+        "videoId": "NPZn9jBrX8U",
         "topics": [
           "LCS (LeetCode #1143)",
           "Print LCS String via Backtracking",
@@ -3209,7 +2534,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 35-40: DP on Stocks - Best Time to Buy and Sell Stock (I, II, III, IV & Cooldown)",
         "duration": "55:30",
-        "videoId": "nGJmxk6QWK4",
+        "videoId": "nGJmxkUJQGs",
         "topics": [
           "Stock I (Single Transaction)",
           "Stock II (Unlimited Transactions)",
@@ -3231,7 +2556,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Dynamic Programming (DP) Masterclass",
         "title": "DP 41-43: DP on LIS - Longest Increasing Subsequence with Binary Search in O(N log N)",
         "duration": "48:20",
-        "videoId": "VkHSV23xHDg",
+        "videoId": "ekcwMsSIzVc",
         "topics": [
           "LIS in O(N^2) Tabulation",
           "Printing LIS",
@@ -3276,8 +2601,8 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
     "instructor": "Identity & Cryptography Masterclass",
     "icon": "🔐",
     "color": "#8B5CF6",
-    "playlistId": "PL0X6fGhFFNTcc3q11T8nZqF7c8x2aQ2yV",
-    "playlistUrl": "https://www.youtube.com/playlist?list=PL0X6fGhFFNTcc3q11T8nZqF7c8x2aQ2yV",
+    "playlistId": "PLFe2L4qdtVpZi6njHZXqZ21llDeNMD7bk",
+    "playlistUrl": "https://www.youtube.com/playlist?list=PLFe2L4qdtVpZi6njHZXqZ21llDeNMD7bk",
     "description": "Comprehensive engineering deep-dive into modern identity protocols, OAuth 2.0 framework (RFC 6749), Authorization Code Flow with PKCE (RFC 7636), OpenID Connect (OIDC), JSON Web Tokens (RFC 7519), HMAC-SHA256 vs RS256 cryptography, token rotation, and HttpOnly SameSite storage defense.",
     "lecturesCount": 8,
     "totalDuration": "4 hrs 15 mins",
@@ -3299,7 +2624,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Auth & JWT Security",
         "title": "L1: Authentication vs Authorization & Cryptographic Primitives",
         "duration": "28:10",
-        "videoId": "926U5sguCJ4",
+        "videoId": "ZV5yTm4pT8g",
         "topics": [
           "AuthN vs AuthZ",
           "Cryptographic Hashing (SHA-256, bcrypt, Argon2)",
@@ -3360,7 +2685,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Auth & JWT Security",
         "title": "L4: OpenID Connect (OIDC) Identity Layer & Single Sign-On (SSO)",
         "duration": "30:20",
-        "videoId": "TmOC_g9x2qA",
+        "videoId": "OHJr8x0KlfI",
         "topics": [
           "OIDC Identity Layer over OAuth 2.0",
           "ID Token (JWT) vs Access Token",
@@ -3420,7 +2745,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Auth & JWT Security",
         "title": "L7: Storage Security Architecture - Cookies vs LocalStorage & XSS/CSRF Defense",
         "duration": "31:50",
-        "videoId": "472e39-h73o",
+        "videoId": "ROg1p0UZL0M",
         "topics": [
           "LocalStorage Vulnerabilities to XSS",
           "HttpOnly, Secure, SameSite Cookie Flags",
@@ -3440,7 +2765,7 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
         "subjectName": "Auth & JWT Security",
         "title": "L8: Production End-to-End Implementation in Next.js, Express & FastAPI",
         "duration": "42:10",
-        "videoId": "2PPX34S_C4w",
+        "videoId": "mbsmsi7l3r4",
         "topics": [
           "Next.js App Router Middleware Auth",
           "Express requireAuth Middleware",
@@ -3455,6 +2780,11 @@ export const OTHER_ACADEMIC_SUBJECTS: AcademicSubject[] = [
       }
     ]
   },
+  DISCRETE_MATH_SUBJECT,
+  DBA_SUBJECT,
+  SYSTEM_DESIGN_SUBJECT,
+  ML_AI_SUBJECT,
+  CRYPTO_BLOCKCHAIN_SUBJECT,
   CALCULUS_SUBJECT
 ];
 

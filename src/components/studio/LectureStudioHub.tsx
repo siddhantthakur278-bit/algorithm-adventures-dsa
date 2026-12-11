@@ -48,6 +48,7 @@ import {
   getSubjectById,
 } from '../../data/otherSubjectsData';
 import { DebuggerSidePanel } from './DebuggerSidePanel';
+import { ResilientVideoPlayer } from '../common/ResilientVideoPlayer';
 import { sound } from '../../utils/soundEffects';
 
 interface CuratedLecture {
@@ -162,6 +163,7 @@ export type StudioTrack =
   | 'math-calculus'
   | 'os'
   | 'dbms'
+  | 'dba'
   | 'cn'
   | 'system-design'
   | 'lld'
@@ -172,6 +174,7 @@ export type StudioTrack =
   | 'software-eng'
   | 'devops'
   | 'ml-ai'
+  | 'crypto-blockchain'
   | 'auth-security'
   | 'curated'
   | 'custom';
@@ -180,7 +183,14 @@ export const LectureStudioHub: React.FC = () => {
   const { triggerBurst, addXP } = useCourse();
 
   // Track Selection: Core DSA, Academic Subjects, Curated, or Custom
-  const [selectedTrack, setSelectedTrack] = useState<StudioTrack>('coder-army');
+  const [selectedTrack, setSelectedTrack] = useState<StudioTrack>(() => {
+    const pending = (window as any).__adaPendingStudioTrack as StudioTrack | undefined;
+    if (pending) {
+      delete (window as any).__adaPendingStudioTrack;
+      return pending;
+    }
+    return 'coder-army';
+  });
 
   // Active Lecture Tracking per Subject
   const [activeSubjectLectureIds, setActiveSubjectLectureIds] = useState<Record<string, string>>({
@@ -188,6 +198,7 @@ export const LectureStudioHub: React.FC = () => {
     'math-calculus': 'calc-1',
     os: 'os-1',
     dbms: 'dbms-1',
+    dba: 'dba-1',
     cn: 'cn-1',
     'system-design': 'sd-1',
     lld: 'lld-1',
@@ -198,8 +209,22 @@ export const LectureStudioHub: React.FC = () => {
     'software-eng': 'se-1',
     devops: 'devops-1',
     'ml-ai': 'ml-1',
+    'crypto-blockchain': 'cb-1',
     'auth-security': 'auth-1',
   });
+
+  // Listen for external deep-link track switches (from Command Palette / Dashboard)
+  useEffect(() => {
+    const handleSelectTrackEvent = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (detail?.track) {
+        delete (window as any).__adaPendingStudioTrack;
+        handleSelectTrack(detail.track as StudioTrack);
+      }
+    };
+    window.addEventListener('select-studio-track', handleSelectTrackEvent);
+    return () => window.removeEventListener('select-studio-track', handleSelectTrackEvent);
+  }, []);
 
   // Coder Army Active Lecture
   const [selectedModuleId, setSelectedModuleId] = useState<string>('all');
@@ -221,8 +246,24 @@ export const LectureStudioHub: React.FC = () => {
   const [isTheatreMode, setIsTheatreMode] = useState<boolean>(false);
 
   // Editor / Interpreter / Debugger State
-  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>('cpp');
-  const [code, setCode] = useState<string>(CODER_ARMY_LECTURES[0].starterCodes.cpp || '');
+  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>(() => {
+    const subj = OTHER_ACADEMIC_SUBJECTS.find((s) => s.id === selectedTrack);
+    if (subj) {
+      const codes = subj.lectures[0]?.starterCodes || {};
+      if (codes.python) return 'python';
+      if (codes.sql) return 'sql';
+      if (codes.cpp) return 'cpp';
+    }
+    return 'cpp';
+  });
+  const [code, setCode] = useState<string>(() => {
+    const subj = OTHER_ACADEMIC_SUBJECTS.find((s) => s.id === selectedTrack);
+    if (subj) {
+      const codes = subj.lectures[0]?.starterCodes || {};
+      return codes.python || codes.sql || codes.cpp || '';
+    }
+    return CODER_ARMY_LECTURES[0].starterCodes.cpp || '';
+  });
 
   // Completed Lectures Tracker
   const [completedLectures, setCompletedLectures] = useState<Set<string>>(() => {
@@ -429,9 +470,6 @@ export const LectureStudioHub: React.FC = () => {
     return matchesModule && matchesSearch;
   });
 
-  // Privacy embed host toggle to prevent any browser/adblock video failure (defaults to official youtube.com)
-  const [usePrivacyHost, setUsePrivacyHost] = useState<boolean>(false);
-
   // Active Video ID, Title, Duration, Notes, Playlist URL, and Counts
   const activeVideoId =
     currentAcademicSubject && currentSubjectLecture
@@ -474,8 +512,6 @@ export const LectureStudioHub: React.FC = () => {
     currentAcademicSubject
       ? currentAcademicSubject.playlistId
       : 'PLQEaRBV9gAFu4ovJ41PywklqI7IyXwr01';
-
-  const embedHost = usePrivacyHost ? 'https://www.youtube-nocookie.com' : 'https://www.youtube.com';
 
   // Split width classes
   const getVideoWidthClass = () => {
@@ -522,16 +558,18 @@ export const LectureStudioHub: React.FC = () => {
     { id: 'auth-security', label: 'Auth & JWT Security', icon: '🛡️', badge: 'OAuth 2.0 PKCE', desc: 'JWT Signing, OAuth 2.0 PKCE, Token Lifecycles & Security', category: 'systems' },
     { id: 'os', label: 'Operating Systems', icon: '💻', badge: 'Gate Smashers', desc: 'Processes, Memory, Paging, Semaphores', category: 'systems' },
     { id: 'dbms', label: 'DBMS & SQL', icon: '🗄️', badge: 'Gate Smashers', desc: 'ER, Normalization, ACID, 2PL, B+ Trees', category: 'systems' },
+    { id: 'dba', label: 'DBA & Performance', icon: '🛡️', badge: '14 Ls • Quizzes & Labs', desc: 'Postgres Internals, EXPLAIN, MVCC, VACUUM, WAL, PITR & HA', category: 'systems' },
     { id: 'cn', label: 'Computer Networks', icon: '🌐', badge: 'Gate Smashers', desc: 'OSI 7-Layer, Subnetting, TCP Handshake, ARQ', category: 'systems' },
     { id: 'coa', label: 'Computer Architecture', icon: '⚡', badge: 'Gate Smashers', desc: 'Cache Mapping, Pipelining, Addressing Modes', category: 'systems' },
-    { id: 'system-design', label: 'System Design HLD', icon: '🏗️', badge: 'Gaurav Sen', desc: 'Consistent Hashing, Sharding, TinyURL, Caching', category: 'design' },
+    { id: 'system-design', label: 'System Design HLD', icon: '🏗️', badge: '16 Ls • Quizzes & Labs', desc: 'Consistent Hashing, Sharding, Kafka, Raft & 6 Case Studies', category: 'design' },
     { id: 'lld', label: 'LLD & OOPs Design', icon: '🧩', badge: 'Concept && Coding', desc: 'SOLID Principles, Design Patterns, Machine Coding', category: 'design' },
     { id: 'software-eng', label: 'Software Engineering', icon: '📋', badge: 'Gate Smashers', desc: 'SDLC, Agile Scrum, White & Black Box Testing', category: 'design' },
     { id: 'toc', label: 'Theory of Computation', icon: '⚙️', badge: 'Gate Smashers', desc: 'DFA, NFA, CFG, PDA, Turing Machines', category: 'theory' },
     { id: 'compiler', label: 'Compiler Design', icon: '📜', badge: 'Gate Smashers', desc: 'Lexical, LL(1), LR(0), 3-Address Code', category: 'theory' },
-    { id: 'discrete-math', label: 'Discrete Mathematics', icon: '🔢', badge: 'Gate Smashers', desc: 'Logic, Equivalence Relations, Graph Theory', category: 'theory' },
-    { id: 'devops', label: 'DevOps & Docker', icon: '🐳', badge: 'Kunal Kushwaha', desc: 'Containers, Dockerfile, Kubernetes Pods', category: 'modern' },
-    { id: 'ml-ai', label: 'Machine Learning & AI', icon: '🤖', badge: 'Krish Naik', desc: 'Regression, Decision Trees, Neural Networks', category: 'modern' },
+    { id: 'discrete-math', label: 'Discrete Mathematics', icon: '🔢', badge: '16 Ls • Quizzes & Labs', desc: 'Logic, Induction, Posets, Recurrences, Graphs, Groups & Bayes', category: 'theory' },
+    { id: 'devops', label: 'DevOps & Docker', icon: '🐳', badge: 'Kunal / Nana', desc: 'Containers, Dockerfile, Kubernetes Pods', category: 'modern' },
+    { id: 'ml-ai', label: 'AI & Machine Learning', icon: '🤖', badge: '16 Ls • Quizzes & Labs', desc: 'Regression, Trees, XGBoost, CNNs, Transformers, LLMs & RAG', category: 'modern' },
+    { id: 'crypto-blockchain', label: 'Crypto & Blockchain', icon: '⛓️', badge: '14 Ls • Quizzes & Labs', desc: 'SHA-256, Merkle Trees, AES-GCM, RSA, ECC, EVM, Solidity & ZKPs', category: 'systems' },
     { id: 'curated', label: 'Curated Masters', icon: '🎓', badge: 'MIT / Harvard', desc: 'Asymptotic Analysis, Peak Finding, Two Sum', category: 'misc' },
     { id: 'custom', label: 'Custom Video URL', icon: '🔗', badge: 'YouTube', desc: 'Embed any YouTube lecture or playlist', category: 'misc' },
   ];
@@ -699,10 +737,10 @@ export const LectureStudioHub: React.FC = () => {
             Tracks:
           </span>
           {[
-            { id: 'all', label: 'All Tracks (18)' },
+            { id: 'all', label: 'All Tracks (20)' },
             { id: 'dsa', label: '⚔️ DSA & Dynamic Programming' },
             { id: 'math', label: '📐 Mathematics & Calculus 1' },
-            { id: 'systems', label: '💻 Core Systems & Security (OS, DBMS, CN, COA, Auth)' },
+            { id: 'systems', label: '💻 Systems, DBA & Crypto (OS, DBMS, DBA, CN, Crypto, Auth)' },
             { id: 'design', label: '🏗️ System Design & LLD' },
             { id: 'theory', label: '⚙️ Theory of Computation & Compiler' },
             { id: 'modern', label: '🐳 DevOps & Machine Learning' },
@@ -1091,70 +1129,22 @@ export const LectureStudioHub: React.FC = () => {
               </div>
             </div>
 
-            {/* Video Frame with Fail-Proof Fallback Domain */}
-            <div className="relative w-full aspect-video bg-black overflow-hidden group">
-              <iframe
-                key={`${embedHost}-${embedMode}-${activeVideoId}-${activePlaylistId}`}
-                title="lecture-video-player"
-                src={
-                  embedMode === 'playlist'
-                    ? `${embedHost}/embed/videoseries?list=${activePlaylistId}&rel=0`
-                    : `${embedHost}/embed/${activeVideoId}?list=${activePlaylistId}&rel=0`
-                }
-                className="absolute inset-0 w-full h-full border-none"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="no-referrer-when-downgrade"
-                allowFullScreen
-              />
-            </div>
-
-            {/* Direct Playback Fallback Ribbon */}
-            <div className="px-3.5 py-2 bg-slate-900/90 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-slate-300 font-medium truncate max-w-sm">
-                  {currentAcademicSubject && currentSubjectLecture
-                    ? `${currentAcademicSubject.code} · ${currentSubjectLecture.title}`
-                    : selectedTrack === 'coder-army'
-                    ? `Rohit Negi · L${activeLecture.lectureNumber}: ${activeLecture.title.split(':')[1]?.trim() || activeLecture.title}`
-                    : activeTitle}
-                </span>
-
-                {/* Playlist Player Mode Switcher */}
-                <button
-                  onClick={() => {
-                    sound.playPop();
-                    setEmbedMode((prev) => (prev === 'single' ? 'playlist' : 'single'));
-                  }}
-                  className="ml-1 text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-amber-300 border border-white/10 transition cursor-pointer"
-                  title="Switch between single lecture video and full playlist embed"
-                >
-                  {embedMode === 'single' ? 'Switch to Playlist Player' : 'Switch to Single Video'}
-                </button>
-
-                {/* Toggle Domain (nocookie vs standard) in case of adblocker issues */}
-                <button
-                  onClick={() => {
-                    sound.playPop();
-                    setUsePrivacyHost((prev) => !prev);
-                  }}
-                  className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/10 transition cursor-pointer hidden xl:inline-block"
-                  title="Toggle between youtube-nocookie.com and youtube.com if your browser blocks embeds"
-                >
-                  {usePrivacyHost ? 'Privacy Mode' : 'Standard Embed'}
-                </button>
-              </div>
-
-              <a
-                href={`https://www.youtube.com/watch?v=${activeVideoId}&list=${activePlaylistId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 hover:text-white border border-amber-400/30 font-semibold transition cursor-pointer"
-              >
-                <span>Watch directly on YouTube ↗</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
+            {/* Resilient YouTube Video Player */}
+            <ResilientVideoPlayer
+              videoId={activeVideoId}
+              title={activeTitle}
+              playlistId={activePlaylistId}
+              playlistUrl={activePlaylistUrl}
+              subtitle={
+                currentAcademicSubject && currentSubjectLecture
+                  ? `${currentAcademicSubject.code} · ${currentSubjectLecture.title}`
+                  : selectedTrack === 'coder-army'
+                  ? `Rohit Negi · L${activeLecture.lectureNumber}: ${activeLecture.title.split(':')[1]?.trim() || activeLecture.title}`
+                  : activeTitle
+              }
+              initialEmbedMode={embedMode}
+              onEmbedModeChange={setEmbedMode}
+            />
 
             {/* Video Footer Metadata & Navigation */}
             <div className="p-4 bg-white/[0.02] border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -1248,6 +1238,7 @@ export const LectureStudioHub: React.FC = () => {
             debugSteps={currentAcademicSubject ? [] : activeLecture.debugSteps || []}
             lectureTitle={activeTitle}
             lectureNotes={activeNotes}
+            subjectId={currentAcademicSubject ? currentAcademicSubject.id : selectedTrack}
           />
         </div>
       </div>

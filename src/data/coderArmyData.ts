@@ -1908,7 +1908,7 @@ export const CODER_ARMY_LECTURES: CoderArmyLecture[] = [
     "moduleName": "Dynamic Programming (DP) Mastery",
     "title": "L76: DP on Stocks: Buy and Sell with Cooldown & Transaction Fee",
     "duration": "48:30",
-    "videoId": "nGJmxk6QWK4",
+    "videoId": "k4eK-vEmnKg",
     "topics": [
       "State Machine DP",
       "Stock Buy and Sell with Cooldown",
@@ -1981,7 +1981,7 @@ export const CODER_ARMY_LECTURES: CoderArmyLecture[] = [
     "moduleName": "Dynamic Programming (DP) Mastery",
     "title": "L77: Coin Change & Unbounded Knapsack: Minimum Coins to Make Change",
     "duration": "52:10",
-    "videoId": "ogwBE8NITcg",
+    "videoId": "myPeWb3Y68A",
     "topics": [
       "Unbounded Knapsack Pattern",
       "Coin Change I (Minimum Coins)",

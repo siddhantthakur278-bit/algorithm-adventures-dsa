@@ -199,13 +199,15 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
     },
     {
       id: 'tab-system-design',
-      title: 'System Design (HLD) Masterclass — Gaurav Sen',
+      title: 'System Design (HLD & Distributed Systems) — Gaurav Sen & ByteByteGo',
       category: 'Core CS Subjects',
       icon: Layers,
-      badge: 'HLD • Distributed Systems',
+      badge: '16 Lectures · Quizzes & Labs',
       onSelect: () => {
+        (window as any).__adaPendingStudioTrack = 'system-design';
         setActiveSaga('dsa');
         setActiveTab('lecture-studio');
+        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'system-design' } }));
       },
     },
     {
@@ -254,13 +256,28 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
     },
     {
       id: 'tab-discrete-math',
-      title: 'Discrete Mathematics (DM) — Gate Smashers',
+      title: 'Discrete Mathematics (DM) — Logic, Induction, Posets, Graphs & Number Theory',
       category: 'Core CS Subjects',
       icon: Calculator,
-      badge: 'CS 202 • Logic, Relations, Graphs',
+      badge: '16 Lectures · Quizzes & Labs',
       onSelect: () => {
+        (window as any).__adaPendingStudioTrack = 'discrete-math';
         setActiveSaga('dsa');
         setActiveTab('lecture-studio');
+        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'discrete-math' } }));
+      },
+    },
+    {
+      id: 'tab-dba',
+      title: 'Database Administration & Internals (DBA) — Indexing, EXPLAIN, MVCC, WAL, PITR & HA',
+      category: 'Core CS Subjects',
+      icon: Database,
+      badge: '14 Lectures · Quizzes & Labs',
+      onSelect: () => {
+        (window as any).__adaPendingStudioTrack = 'dba';
+        setActiveSaga('dsa');
+        setActiveTab('lecture-studio');
+        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'dba' } }));
       },
     },
     {
@@ -287,13 +304,28 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
     },
     {
       id: 'tab-ml-ai',
-      title: 'Machine Learning & AI Foundations — Krish Naik & 3B1B',
+      title: 'AI, Machine Learning, Transformers & LLMs — StatQuest, 3B1B & Karpathy',
       category: 'Core CS Subjects',
       icon: Sparkles,
-      badge: 'AI 401 • Regression, Trees, Neural Nets',
+      badge: '16 Lectures · Quizzes & Labs',
       onSelect: () => {
+        (window as any).__adaPendingStudioTrack = 'ml-ai';
         setActiveSaga('dsa');
         setActiveTab('lecture-studio');
+        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'ml-ai' } }));
+      },
+    },
+    {
+      id: 'tab-crypto-blockchain',
+      title: 'Cryptography & Blockchain Engineering — SHA-256, Merkle, AES, RSA, ECC, EVM & ZKPs',
+      category: 'Core CS Subjects',
+      icon: Shield,
+      badge: '14 Lectures · Quizzes & Labs',
+      onSelect: () => {
+        (window as any).__adaPendingStudioTrack = 'crypto-blockchain';
+        setActiveSaga('dsa');
+        setActiveTab('lecture-studio');
+        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'crypto-blockchain' } }));
       },
     },
     {
