@@ -26,17 +26,22 @@ import {
   ThemePresetId,
 } from '../../utils/themeEngine';
 import { sound } from '../../utils/soundEffects';
+import { SAGA_CONFIGS, getSagaQuickTabs } from '../../utils/sagaRegistry';
 
 export const TopHeaderBar: React.FC = () => {
   const {
-    activeTab,
-    setActiveTab,
+    activeSaga,
+    activeSagaSubTab,
+    setSagaSubTab,
     isSidebarCollapsed,
     setIsSidebarCollapsed,
     setIsMobileSidebarOpen,
     realStreak,
     stats,
   } = useCourse();
+
+  const currentSagaCfg = SAGA_CONFIGS[activeSaga] || SAGA_CONFIGS.dsa;
+  const quickTabs = getSagaQuickTabs(activeSaga);
 
   const [showOnboardingModal, setShowOnboardingModal] = useState<boolean>(false);
   const [showThemeModal, setShowThemeModal] = useState<boolean>(false);
@@ -107,44 +112,36 @@ export const TopHeaderBar: React.FC = () => {
         )}
       </button>
 
-      {/* 3. Glossy Brand Logo */}
+      {/* 3. Dynamic Subject-Aware Glossy Brand Logo */}
       <div
-        onClick={() => setActiveTab('home')}
+        onClick={() => setSagaSubTab(currentSagaCfg.defaultTab)}
         className="logo cursor-pointer shrink-0"
-        title="Algorithm Adventures - Click to go to Home Dashboard"
+        title={`${currentSagaCfg.brandTitle} — Click to go to ${currentSagaCfg.brandShortTitle} Overview`}
       >
-        <b className="logo-badge">⚡</b>
-        <span className="hidden sm:inline">Algorithm Adventures</span>
+        <b className="logo-badge">{currentSagaCfg.emoji}</b>
+        <span className="hidden sm:inline">{currentSagaCfg.brandShortTitle}</span>
       </div>
 
-      {/* 4. Systematic Segmented Pill Tabs Bar with Sliding Motion Indicator */}
-      <div className="hidden lg:flex items-center shrink-0">
+      {/* 4. Dynamic Subject-Only Segmented Category Tabs Bar */}
+      <div className="hidden lg:flex items-center shrink-0 max-w-[46vw] overflow-x-auto no-scrollbar">
         <div className="flex items-center gap-0.5 p-1 rounded-full bg-white/[0.045] border border-white/10 shadow-inner">
-          {[
-            { id: 'home', label: 'Home' },
-            { id: 'problems', label: 'Problems' },
-            { id: 'strivers-sheet', label: 'A2Z Sheet' },
-            { id: 'quest', label: 'Sagas' },
-            { id: 'lecture-studio', label: 'Studio' },
-            { id: 'duel', label: 'Duel' },
-            { id: 'interview', label: 'Interview' },
-            { id: 'leaderboard', label: 'Leaderboard' },
-          ].map((tabItem) => {
-            const isActive = activeTab === tabItem.id;
+          {quickTabs.map((tabItem) => {
+            const isActive = activeSagaSubTab === tabItem.id;
             return (
               <button
                 key={tabItem.id}
                 onClick={() => {
                   sound.playPop();
-                  setActiveTab(tabItem.id);
+                  setSagaSubTab(tabItem.id);
                 }}
-                className={`relative px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                className={`relative px-2.5 xl:px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   isActive ? 'text-white font-bold' : 'text-slate-400 hover:text-slate-100'
                 }`}
+                title={tabItem.label}
               >
                 {isActive && (
                   <motion.span
-                    layoutId="topbar-active-tab-pill"
+                    layoutId={`topbar-pill-${activeSaga}`}
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     className="absolute inset-0 rounded-full shadow-md"
                     style={{
@@ -153,7 +150,7 @@ export const TopHeaderBar: React.FC = () => {
                     }}
                   />
                 )}
-                <span className="relative z-10">{tabItem.label}</span>
+                <span className="relative z-10">{tabItem.shortLabel || tabItem.label}</span>
               </button>
             );
           })}
@@ -262,19 +259,34 @@ export const TopHeaderBar: React.FC = () => {
         <NotificationBell />
       </div>
 
-      {/* 12. Quick Community Chat Trigger */}
-      <button
-        onClick={() => setActiveTab('chat')}
-        className={`p-1.5 sm:px-2.5 sm:py-1.5 rounded-full border transition cursor-pointer text-xs font-semibold shrink-0 flex items-center gap-1.5 ${
-          activeTab === 'chat'
-            ? 'bg-amber-400 text-slate-950 font-bold border-amber-300 shadow-sm'
-            : 'bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 border-white/15'
-        }`}
-        title="Open Community & Voice Chat Hub"
-      >
-        <MessagesSquare className={`w-3.5 h-3.5 ${activeTab === 'chat' ? 'text-slate-950' : 'text-amber-400'}`} />
-        <span className="hidden 2xl:inline">Voice Chat</span>
-      </button>
+      {/* 12. Subject Switcher / Community Quick Pill */}
+      {activeSaga !== 'dsa' ? (
+        <button
+          onClick={() => {
+            sound.playPop();
+            setSagaSubTab('home', 'dsa');
+            window.dispatchEvent(new CustomEvent('open-command-palette'));
+          }}
+          className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full border transition cursor-pointer text-xs font-semibold shrink-0 flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.12] text-amber-300 border-amber-400/25"
+          title="Jump Across Subjects (⌘K)"
+        >
+          <span className="text-[11px] font-mono hidden 2xl:inline">{currentSagaCfg.brandBadge}</span>
+          <MessagesSquare className="w-3.5 h-3.5 text-amber-400" />
+        </button>
+      ) : (
+        <button
+          onClick={() => setSagaSubTab('chat', 'dsa')}
+          className={`p-1.5 sm:px-2.5 sm:py-1.5 rounded-full border transition cursor-pointer text-xs font-semibold shrink-0 flex items-center gap-1.5 ${
+            activeSagaSubTab === 'chat'
+              ? 'bg-amber-400 text-slate-950 font-bold border-amber-300 shadow-sm'
+              : 'bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 border-white/15'
+          }`}
+          title="Open Community & Voice Chat Hub"
+        >
+          <MessagesSquare className={`w-3.5 h-3.5 ${activeSagaSubTab === 'chat' ? 'text-slate-950' : 'text-amber-400'}`} />
+          <span className="hidden 2xl:inline">Voice Chat</span>
+        </button>
+      )}
 
       {/* 13. LoFi Radio Widget Dropdown Pill */}
       <div className="hidden xl:block shrink-0">

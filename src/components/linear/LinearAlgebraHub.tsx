@@ -50,12 +50,12 @@ import confetti from 'canvas-confetti';
 import { sound } from '../../utils/soundEffects';
 
 export const LinearAlgebraHub: React.FC = () => {
-  const { setActiveSaga, addXP, triggerBurst } = useCourse();
+  const { setActiveSaga, addXP, triggerBurst, sagaTabs, setSagaSubTab } = useCourse();
 
-  // Navigation Tabs
-  const [activeTab, setActiveTab] = useState<
-    'chapters' | 'studio' | 'mcqs' | 'braingym' | 'problems80' | 'myths' | 'glossary' | 'mastery'
-  >('chapters');
+  // Navigation Tabs (synced with Sidebar & TopHeaderBar)
+  type LinAlgTab = 'chapters' | 'studio' | 'mcqs' | 'braingym' | 'problems80' | 'myths' | 'glossary' | 'mastery';
+  const activeTab = (sagaTabs['linear-algebra'] || 'chapters') as LinAlgTab;
+  const setActiveTab = (t: LinAlgTab) => setSagaSubTab(t, 'linear-algebra');
 
   // Sequence Locking Persistence
   const [completedChapters, setCompletedChapters] = useState<number[]>(() => {

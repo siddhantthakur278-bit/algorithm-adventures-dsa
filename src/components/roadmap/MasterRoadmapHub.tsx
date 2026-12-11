@@ -58,10 +58,14 @@ export const MasterRoadmapHub: React.FC = () => {
     toggleReadinessItem,
     projectStatuses,
     updateProjectStatus,
+    sagaTabs,
+    setSagaSubTab,
   } = useCourse();
 
-  // Active view inside the Roadmap Hub
-  const [subTab, setSubTab] = useState<'phases' | 'ladder' | 'rhythm' | 'skillmaps' | 'career'>('phases');
+  // Active view inside the Roadmap Hub (synced with Sidebar & TopHeaderBar)
+  type RoadmapSubTab = 'phases' | 'ladder' | 'rhythm' | 'skillmaps' | 'career';
+  const subTab = (sagaTabs.roadmap || 'phases') as RoadmapSubTab;
+  const setSubTab = (t: RoadmapSubTab) => setSagaSubTab(t, 'roadmap');
   const [trackFilter, setTrackFilter] = useState<'all' | 'core' | 'parallel' | 'career'>('all');
   const [selectedWeek, setSelectedWeek] = useState<number>(4);
   const [expandedPhaseId, setExpandedPhaseId] = useState<string>('phase-1');

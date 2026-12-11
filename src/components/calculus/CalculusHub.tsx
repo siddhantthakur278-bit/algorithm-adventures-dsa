@@ -39,10 +39,12 @@ const STORAGE_KEY_CALC_SOLVED = 'ada_calculus_solved_questions';
 const STORAGE_KEY_CALC_LECTURES = 'ada_calculus_completed_lectures';
 
 export const CalculusHub: React.FC = () => {
-  const { addXP, triggerBurst } = useCourse();
+  const { addXP, triggerBurst, sagaTabs, setSagaSubTab } = useCourse();
 
-  // Active Hub Tab
-  const [activeTab, setActiveTab] = useState<'lectures' | 'practice' | 'visualizer' | 'formulas'>('practice');
+  // Active Hub Tab (synced with Sidebar & TopHeaderBar)
+  type CalcTab = 'lectures' | 'practice' | 'visualizer' | 'formulas';
+  const activeTab = (sagaTabs.calculus || 'practice') as CalcTab;
+  const setActiveTab = (t: CalcTab) => setSagaSubTab(t, 'calculus');
 
   // Persistence State
   const [solvedQuestions, setSolvedQuestions] = useState<Set<string>>(() => {

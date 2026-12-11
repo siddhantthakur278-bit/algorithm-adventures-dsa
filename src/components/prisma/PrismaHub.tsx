@@ -57,12 +57,14 @@ export const PrismaHub: React.FC = () => {
     soundEnabled,
     triggerBurst,
     unlockBadge,
+    sagaTabs,
+    setSagaSubTab,
   } = useCourse();
 
-  // Sub-tabs
-  const [subTab, setSubTab] = useState<
-    'quest' | 'playground' | 'boss' | 'puzzles' | 'flashcards' | 'posters' | 'certificate'
-  >('quest');
+  // Sub-tabs (synced with Sidebar & TopHeaderBar)
+  type PrismaSubTab = 'quest' | 'playground' | 'boss' | 'puzzles' | 'flashcards' | 'posters' | 'certificate';
+  const subTab = (sagaTabs.prisma || 'quest') as PrismaSubTab;
+  const setSubTab = (t: PrismaSubTab) => setSagaSubTab(t, 'prisma');
 
   // Quest Map State
   const [selectedLevel, setSelectedLevel] = useState<number>(1);

@@ -57,22 +57,12 @@ import { getStoredAuthSession, AuthSession } from '../../utils/authService';
 import { HumanAvatar } from '../common/HumanAvatar';
 import { getStoredUserProfile } from '../../utils/universalLeaderboardService';
 import { sound } from '../../utils/soundEffects';
-
-interface NavGroup {
-  label: string;
-  items: {
-    id: string;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badge?: string;
-    highlight?: boolean;
-  }[];
-}
+import { SAGA_CONFIGS, ALL_SAGA_LIST, SagaNavGroup } from '../../utils/sagaRegistry';
 
 export const VerticalSidebar: React.FC = () => {
   const {
-    activeTab,
-    setActiveTab,
+    activeSagaSubTab,
+    setSagaSubTab,
     activeSaga,
     setActiveSaga,
     stats,
@@ -100,65 +90,21 @@ export const VerticalSidebar: React.FC = () => {
   const myProfile = getStoredUserProfile();
   const activePlan = getCurrentPlan();
 
-  const sagas = [
-    { id: 'dsa', label: 'Advanced DSA Masterclass', badge: 'Core', icon: Sparkles, color: 'text-amber-400', bg: 'bg-amber-400/10' },
-    { id: 'sql', label: 'SQL (PostgreSQL 16)', badge: '80 Belts', icon: Database, color: 'text-yellow-400', bg: 'bg-yellow-400/10' },
-    { id: 'prisma', label: 'Prisma ORM v7', badge: 'v7 Capstone', icon: Code2, color: 'text-cyan-400', bg: 'bg-cyan-400/10' },
-    { id: 'linear-algebra', label: 'Linear Algebra & 3D Math', badge: 'Maths', icon: Calculator, color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
-    { id: 'calculus', label: 'Calculus 1 (Prof. Leonard)', badge: '32 Lectures', icon: Sigma, color: 'text-violet-400', bg: 'bg-violet-400/10' },
-    { id: 'web-dev', label: 'Full-Stack Web Dev', badge: 'MERN', icon: Globe, color: 'text-sky-400', bg: 'bg-sky-400/10' },
-    { id: 'python-dsa', label: 'Python + DSA Adventures', badge: 'PyWasm', icon: BookOpen, color: 'text-amber-300', bg: 'bg-amber-400/10' },
-    { id: 'roadmap', label: '40-Week Master Roadmap', badge: 'AI & CS', icon: Compass, color: 'text-emerald-300', bg: 'bg-emerald-400/10' },
-  ];
+  const currentSagaObj = SAGA_CONFIGS[activeSaga] || SAGA_CONFIGS.dsa;
 
-  const currentSagaObj = sagas.find((s) => s.id === activeSaga) || sagas[0];
-
-  const navGroups: NavGroup[] = [
-    {
-      label: 'Curriculum & Live Track',
-      items: [
-        { id: 'home', label: 'Command Center Home', icon: LayoutDashboard, badge: 'Overview', highlight: true },
-        { id: 'problems', label: '1,000+ Problem Library', icon: BookOpen, badge: '1,010 FAANG', highlight: true },
-        { id: 'strivers-sheet', label: "Striver's A2Z Sheet & Theory", icon: Target, badge: '346 Qs • 18 Steps', highlight: true },
-        { id: 'quest', label: 'Daily POTD Quests', icon: Sparkles, badge: '5 AM' },
-        { id: 'leaderboard', label: 'World Leaderboard', icon: Trophy, badge: 'Live' },
-        { id: 'chat', label: 'Community & Voice Chat', icon: MessagesSquare, badge: 'Voice • Live', highlight: true },
-        { id: 'syllabus', label: 'CS 201 Syllabus', icon: GraduationCap, badge: '10-Mod' },
-        { id: 'profile', label: 'My Work & Live Stats', icon: UserCheck, badge: 'GH • CF • LC' },
-      ],
-    },
-    {
-      label: 'Studios & Compilers',
-      items: [
-        { id: 'lecture-studio', label: 'Core CS Subjects & Studio', icon: Video, badge: '14+ Tracks', highlight: true },
-        { id: 'ide', label: 'Python 3 Studio IDE', icon: Code2, badge: 'VS Code' },
-        { id: 'hightech', label: 'High-Tech Cyber Lab', icon: Cpu, badge: 'Wasm' },
-        { id: 'visualizer', label: 'Algorithm Visualizer', icon: Compass, badge: '8 Modes' },
-        { id: 'benchmark', label: 'Big-O Profiler', icon: Gauge, badge: 'Live Speed' },
-      ],
-    },
-    {
-      label: 'Arenas & Challenges',
-      items: [
-        { id: 'duel', label: '1v1 Code Duel', icon: Swords, badge: 'VS Bugsy' },
-        { id: 'interview', label: 'FAANG Mock Interview', icon: Briefcase, badge: 'Live' },
-        { id: 'bughunt', label: 'Bug Hunt Arena', icon: Bug, badge: `${stats.bugHuntDefeated.length}/5` },
-        { id: 'blitz', label: 'Speed Blitz 60s', icon: Zap, badge: 'High ' + stats.blitzHighScore },
-        { id: 'boss', label: 'Boss Battle', icon: Trophy, badge: stats.bossBeaten ? 'Vanquished' : 'Ready' },
-      ],
-    },
-    {
-      label: 'Arsenal & Reference',
-      items: [
-        { id: 'skilltree', label: 'RPG Skill Tree', icon: GitBranch, badge: 'Spheres' },
-        { id: 'theory', label: 'Interactive Theory', icon: BookOpen },
-        { id: 'inventory', label: 'Loot & Arsenal', icon: Package, badge: `${stats.inventory.length}` },
-        { id: 'flashcards', label: 'Power Flashcards', icon: Layers, badge: 'SRS' },
-        { id: 'codeforces', label: 'Codeforces Live', icon: Globe },
-        { id: 'cheatsheet', label: 'Mega Cheat Sheets', icon: FileSpreadsheet },
-      ],
-    },
-  ];
+  // Resolve ONLY the selected subject's categories and inject live counters where relevant
+  const navGroups: SagaNavGroup[] = currentSagaObj.navGroups.map((grp) => ({
+    label: grp.label,
+    items: grp.items.map((item) => {
+      if (activeSaga === 'dsa') {
+        if (item.id === 'bughunt') return { ...item, badge: `${stats.bugHuntDefeated.length}/5` };
+        if (item.id === 'blitz') return { ...item, badge: `High ${stats.blitzHighScore}` };
+        if (item.id === 'boss') return { ...item, badge: stats.bossBeaten ? 'Vanquished' : 'Ready' };
+        if (item.id === 'inventory') return { ...item, badge: `${stats.inventory.length}` };
+      }
+      return item;
+    }),
+  }));
 
   return (
     <>
@@ -176,27 +122,27 @@ export const VerticalSidebar: React.FC = () => {
           isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${isSidebarCollapsed ? 'w-[72px]' : 'w-64'}`}
       >
-        {/* Brand Insignia & Panel Header */}
+        {/* Dynamic Brand Insignia & Panel Header */}
         <div className="h-16 px-3.5 border-b border-slate-800/80 flex items-center justify-between gap-2 bg-[#090d16]">
           <div
             className="flex items-center gap-2.5 overflow-hidden cursor-pointer"
-            onClick={() => setActiveTab('home')}
-            title="Algorithm Adventures Command Center"
+            onClick={() => setSagaSubTab(currentSagaObj.defaultTab)}
+            title={currentSagaObj.brandTitle}
           >
             <b className="logo-badge shrink-0">
-              ⚡
+              {currentSagaObj.emoji}
             </b>
             {!isSidebarCollapsed && (
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <h1 className="font-extrabold text-xs sm:text-sm tracking-tight truncate uppercase bg-gradient-to-r from-white to-[var(--a2,#38BDF8)] bg-clip-text text-transparent">
-                    Algorithm Adventures
+                    {currentSagaObj.brandShortTitle}
                   </h1>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-[10px] font-mono text-slate-400 tracking-wider">
-                    v2.5 Glossy Hub
+                  <span className="text-[10px] font-mono text-slate-400 tracking-wider truncate">
+                    {currentSagaObj.brandBadge} Active
                   </span>
                 </div>
               </div>
@@ -229,19 +175,19 @@ export const VerticalSidebar: React.FC = () => {
                   ? 'bg-slate-800/90 border-amber-400/50'
                   : 'bg-[#0d121f] hover:bg-slate-800/60 border-slate-800'
               }`}
-              title={`Active Saga: ${currentSagaObj.label}`}
+              title={`Active Subject: ${currentSagaObj.selectorLabel}`}
             >
               <div className="flex items-center gap-2 truncate">
-                <div className={`p-1 rounded-lg ${currentSagaObj.bg} ${currentSagaObj.color} shrink-0`}>
+                <div className={`p-1 rounded-lg ${currentSagaObj.bgClass} ${currentSagaObj.colorClass} shrink-0`}>
                   <currentSagaObj.icon className="w-4 h-4" />
                 </div>
                 {!isSidebarCollapsed && (
                   <div className="min-w-0">
                     <div className="text-[11px] font-bold text-white truncate leading-tight">
-                      {currentSagaObj.label}
+                      {currentSagaObj.selectorLabel}
                     </div>
                     <div className="text-[9px] text-amber-400 font-mono uppercase tracking-wider">
-                      {currentSagaObj.badge} Active
+                      {currentSagaObj.selectorBadge} Active
                     </div>
                   </div>
                 )}
@@ -263,16 +209,17 @@ export const VerticalSidebar: React.FC = () => {
                 }`}
               >
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1">
-                  Switch Active Saga
+                  Switch Subject / Saga
                 </div>
-                {sagas.map((saga) => {
+                {ALL_SAGA_LIST.map((saga) => {
                   const Icon = saga.icon;
                   const isCurrent = saga.id === activeSaga;
                   return (
                     <button
                       key={saga.id}
                       onClick={() => {
-                        setActiveSaga(saga.id as any);
+                        sound.playPop();
+                        setActiveSaga(saga.id);
                         setShowSagaDropdown(false);
                       }}
                       className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-left ${
@@ -282,15 +229,15 @@ export const VerticalSidebar: React.FC = () => {
                       }`}
                     >
                       <div className="flex items-center gap-2 truncate">
-                        <Icon className={`w-3.5 h-3.5 ${isCurrent ? 'text-slate-950' : saga.color}`} />
-                        <span className="truncate">{saga.label}</span>
+                        <Icon className={`w-3.5 h-3.5 ${isCurrent ? 'text-slate-950' : saga.colorClass}`} />
+                        <span className="truncate">{saga.selectorLabel}</span>
                       </div>
                       <span
                         className={`text-[9px] px-1.5 py-0.5 rounded font-mono ${
                           isCurrent ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-slate-400'
                         }`}
                       >
-                        {saga.badge}
+                        {saga.selectorBadge}
                       </span>
                     </button>
                   );
@@ -309,7 +256,7 @@ export const VerticalSidebar: React.FC = () => {
                 type="text"
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
-                placeholder="Jump to tool or quest..."
+                placeholder={`Filter ${currentSagaObj.brandShortTitle} tabs...`}
                 className="w-full bg-[#0b0f19] text-xs text-slate-200 placeholder-slate-500 pl-8 pr-2 py-1.5 rounded-lg border border-slate-800/80 focus:outline-none focus:border-amber-400 transition"
               />
               {searchFilter && (
@@ -343,12 +290,13 @@ export const VerticalSidebar: React.FC = () => {
                 <div className="space-y-0.5">
                   {filteredItems.map((item) => {
                     const Icon = item.icon;
-                    const isActive = activeTab === item.id;
+                    const isActive = activeSagaSubTab === item.id;
                     return (
                       <button
                         key={item.id}
                         onClick={() => {
-                          setActiveTab(item.id);
+                          sound.playPop();
+                          setSagaSubTab(item.id);
                           setIsMobileSidebarOpen(false);
                         }}
                         className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium transition cursor-pointer group relative ${
@@ -482,93 +430,88 @@ export const VerticalSidebar: React.FC = () => {
             </button>
           </div>
 
-          {/* Quick Action Dock Buttons */}
-          <div className={`flex items-center gap-1 ${isSidebarCollapsed ? 'flex-col' : 'justify-between'}`}>
-            {/* Auth & Verification Modal Trigger */}
-            <button
-              onClick={() => {
-                sound.playPop();
-                setShowAuthModal(true);
-              }}
-              className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center ${
-                currentSession
-                  ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                  : 'bg-gradient-to-r from-amber-500/15 to-violet-500/15 hover:from-amber-500/25 hover:to-violet-500/25 text-amber-300 border-amber-400/30'
-              } ${isSidebarCollapsed ? 'w-full' : 'flex-1 gap-1 text-[11px] font-semibold'}`}
-              title="Authentication & JWT Security: Google OAuth, Email OTP & Phone SMS OTP"
-            >
-              <Shield className="w-3.5 h-3.5 shrink-0" />
-              {!isSidebarCollapsed && (
-                <span className="truncate">{currentSession ? 'Verified' : 'Auth / OTP'}</span>
-              )}
-            </button>
+          {/* Quick Action Dock Buttons — Crisp Zero-Overflow Grid */}
+          <div className={isSidebarCollapsed ? 'flex flex-col gap-1' : 'space-y-1.5'}>
+            <div className={isSidebarCollapsed ? 'flex flex-col gap-1' : 'grid grid-cols-2 gap-1.5'}>
+              {/* Auth & Verification Modal Trigger */}
+              <button
+                onClick={() => {
+                  sound.playPop();
+                  setShowAuthModal(true);
+                }}
+                className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center min-w-0 ${
+                  currentSession
+                    ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                    : 'bg-gradient-to-r from-amber-500/15 to-violet-500/15 hover:from-amber-500/25 hover:to-violet-500/25 text-amber-300 border-amber-400/30'
+                } ${isSidebarCollapsed ? 'w-full' : 'gap-1 text-[10px] font-semibold'}`}
+                title="Authentication & JWT Security: Google OAuth, Email OTP & Phone SMS OTP"
+              >
+                <Shield className="w-3.5 h-3.5 shrink-0" />
+                {!isSidebarCollapsed && (
+                  <span className="truncate">{currentSession ? 'Verified' : 'Auth / OTP'}</span>
+                )}
+              </button>
 
-            {/* 💳 Payment Sandbox & Subscription Plans Button */}
-            <button
-              onClick={() => {
-                sound.playPop();
-                setShowPaymentModal(true);
-              }}
-              className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 text-blue-300 border-blue-400/30 ${
-                isSidebarCollapsed ? 'w-full' : 'flex-1 gap-1 text-[11px] font-semibold'
-              }`}
-              title="Payment Sandbox — Upgrade Plan (Razorpay / PayPal / Stripe)"
-            >
-              <CreditCard className="w-3.5 h-3.5 shrink-0 text-blue-400" />
-              {!isSidebarCollapsed && (
-                <span className="truncate">{activePlan.id !== 'free' ? activePlan.badge + ' ' + activePlan.name : '💳 Upgrade'}</span>
-              )}
-            </button>
+              {/* 💳 Payment Sandbox & Subscription Plans Button */}
+              <button
+                onClick={() => {
+                  sound.playPop();
+                  setShowPaymentModal(true);
+                }}
+                className={`p-1.5 rounded-lg border transition cursor-pointer flex items-center justify-center min-w-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 text-blue-300 border-blue-400/30 ${
+                  isSidebarCollapsed ? 'w-full' : 'gap-1 text-[10px] font-semibold'
+                }`}
+                title="Payment Sandbox — Upgrade Plan (Razorpay / PayPal / Stripe)"
+              >
+                <CreditCard className="w-3.5 h-3.5 shrink-0 text-blue-400" />
+                {!isSidebarCollapsed && (
+                  <span className="truncate">{activePlan.id !== 'free' ? `${activePlan.badge} ${activePlan.name}` : 'Upgrade'}</span>
+                )}
+              </button>
+            </div>
 
-            {/* Identity & Gmail Verification Modal Trigger */}
-            <button
-              onClick={() => setShowOnboardingModal(true)}
-              className={`p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-400 border border-slate-800 transition cursor-pointer flex items-center justify-center ${
-                isSidebarCollapsed ? 'w-full' : 'flex-1 gap-1 text-[11px] font-semibold text-slate-300'
-              }`}
-              title="Configure Universal Handle, Gmail OTP & Daily Schedule"
-            >
-              <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-              {!isSidebarCollapsed && <span className="truncate">Identity</span>}
-            </button>
+            <div className={isSidebarCollapsed ? 'flex flex-col gap-1' : 'grid grid-cols-4 gap-1'}>
+              {/* Identity & Gmail Verification Modal Trigger */}
+              <button
+                onClick={() => setShowOnboardingModal(true)}
+                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-400 border border-slate-800 transition cursor-pointer flex items-center justify-center"
+                title="Configure Universal Handle, Gmail OTP & Daily Schedule"
+              >
+                <Globe className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              </button>
 
-            {/* Achievements Modal Trigger */}
-            <button
-              onClick={() => setShowAchievementsModal(true)}
-              className={`p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 transition cursor-pointer flex items-center justify-center ${
-                isSidebarCollapsed ? 'w-full' : 'flex-1 gap-1 text-[11px] font-semibold text-slate-300'
-              }`}
-              title="Achievements & Trophies Vault"
-            >
-              <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              {!isSidebarCollapsed && (
-                <span className="truncate">
-                  Trophies <span className="text-[9px] text-amber-400">({stats.badges.length})</span>
-                </span>
-              )}
-            </button>
+              {/* Achievements Modal Trigger */}
+              <button
+                onClick={() => setShowAchievementsModal(true)}
+                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 transition cursor-pointer flex items-center justify-center gap-0.5 text-[10px] font-bold"
+                title="Achievements & Trophies Vault"
+              >
+                <Trophy className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                {!isSidebarCollapsed && <span>{stats.badges.length}</span>}
+              </button>
 
-            {/* Theme Selector Modal Trigger */}
-            <button
-              onClick={() => setShowThemeModal(true)}
-              className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 hover:text-white border border-slate-800 transition cursor-pointer"
-              title="Change Theme & Color Palette"
-            >
-              <Palette className="w-3.5 h-3.5 text-amber-400" />
-            </button>
+              {/* Theme Selector Modal Trigger */}
+              <button
+                onClick={() => setShowThemeModal(true)}
+                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 hover:text-white border border-slate-800 transition cursor-pointer flex items-center justify-center"
+                title="Change Theme & Color Palette"
+              >
+                <Palette className="w-3.5 h-3.5 text-amber-400" />
+              </button>
 
-            {/* Sound Toggle */}
-            <button
-              onClick={toggleSound}
-              className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition cursor-pointer"
-              title={soundEnabled ? 'Mute Sound FX' : 'Enable Sound FX'}
-            >
-              {soundEnabled ? (
-                <Volume2 className="w-3.5 h-3.5 text-amber-400" />
-              ) : (
-                <VolumeX className="w-3.5 h-3.5 text-slate-500" />
-              )}
-            </button>
+              {/* Sound Toggle */}
+              <button
+                onClick={toggleSound}
+                className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 transition cursor-pointer flex items-center justify-center"
+                title={soundEnabled ? 'Mute Sound FX' : 'Enable Sound FX'}
+              >
+                {soundEnabled ? (
+                  <Volume2 className="w-3.5 h-3.5 text-amber-400" />
+                ) : (
+                  <VolumeX className="w-3.5 h-3.5 text-slate-500" />
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Layout Orientation Switcher: Vertical Panel ⇄ Top Bar */}

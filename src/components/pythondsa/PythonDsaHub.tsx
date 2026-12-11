@@ -63,10 +63,10 @@ import { useCourse } from '../../context/CourseContext';
 import { UniversalVSCodeEditor } from '../common/UniversalVSCodeEditor';
 
 export const PythonDsaHub: React.FC = () => {
-  const { setActiveTab: setAppTab, unlockBadge, triggerBurst, addXP } = useCourse();
+  const { setActiveTab: setAppTab, unlockBadge, triggerBurst, addXP, sagaTabs, setSagaSubTab } = useCourse();
 
-  // Navigation Tabs
-  const [activeSubTab, setActiveSubTab] = useState<
+  // Navigation Tabs (synced with Sidebar & TopHeaderBar)
+  type PyDsaTab =
     | 'chapters'
     | 'brainstormers'
     | 'playground'
@@ -77,8 +77,9 @@ export const PythonDsaHub: React.FC = () => {
     | 'boss'
     | 'cheatsheets'
     | 'glossary'
-    | 'certificate'
-  >('chapters');
+    | 'certificate';
+  const activeSubTab = (sagaTabs['python-dsa'] || 'chapters') as PyDsaTab;
+  const setActiveSubTab = (t: PyDsaTab) => setSagaSubTab(t, 'python-dsa');
 
   // Chapter View Mode (Overworld Map vs Detailed Reader)
   const [chapterViewMode, setChapterViewMode] = useState<'map' | 'reader'>('map');

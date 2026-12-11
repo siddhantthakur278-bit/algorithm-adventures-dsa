@@ -34,9 +34,11 @@ import { useCourse } from '../../context/CourseContext';
 import { UniversalVSCodeEditor } from '../common/UniversalVSCodeEditor';
 
 export const WebDevHub: React.FC = () => {
-  const { unlockBadge, triggerBurst, addXP } = useCourse();
+  const { unlockBadge, triggerBurst, addXP, sagaTabs, setSagaSubTab } = useCourse();
   const [activeBookId, setActiveBookId] = useState<WebDevBookId>('html');
-  const [activeTab, setActiveTab] = useState<'chapters' | 'sandbox' | 'problems' | 'boss' | 'dictionary'>('chapters');
+  type WebTab = 'chapters' | 'sandbox' | 'problems' | 'boss' | 'dictionary';
+  const activeTab = (sagaTabs['web-dev'] || 'chapters') as WebTab;
+  const setActiveTab = (t: WebTab) => setSagaSubTab(t, 'web-dev');
   const [selectedChapterId, setSelectedChapterId] = useState<number>(1);
   const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>({});
   const [userMcqAnswers, setUserMcqAnswers] = useState<Record<string, string>>({});

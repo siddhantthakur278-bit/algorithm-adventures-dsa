@@ -48,12 +48,13 @@ import { getStoredAuthSession, AuthSession } from '../../utils/authService';
 import { HumanAvatar } from '../common/HumanAvatar';
 import { getStoredUserProfile } from '../../utils/universalLeaderboardService';
 import { sound } from '../../utils/soundEffects';
+import { SAGA_CONFIGS, ALL_SAGA_LIST } from '../../utils/sagaRegistry';
 
 export const Navbar: React.FC = () => {
   const {
     stats,
-    activeTab,
-    setActiveTab,
+    activeSagaSubTab,
+    setSagaSubTab,
     soundEnabled,
     toggleSound,
     useShield,
@@ -64,6 +65,19 @@ export const Navbar: React.FC = () => {
     layoutMode,
     setLayoutMode,
   } = useCourse();
+
+  const currentSagaCfg = SAGA_CONFIGS[activeSaga] || SAGA_CONFIGS.dsa;
+  const activeSubjectTabs = currentSagaCfg.navGroups.flatMap((grp) =>
+    grp.items.map((item) => {
+      if (activeSaga === 'dsa') {
+        if (item.id === 'bughunt') return { ...item, badge: `${stats.bugHuntDefeated.length}/5` };
+        if (item.id === 'blitz') return { ...item, badge: `${stats.blitzHighScore}` };
+        if (item.id === 'boss') return { ...item, badge: stats.bossBeaten ? 'Vanquished!' : 'Bugsy' };
+        if (item.id === 'inventory') return { ...item, badge: `${stats.inventory.length}` };
+      }
+      return item;
+    })
+  );
   const [showGitModal, setShowGitModal] = useState(false);
   const [showStreakModal, setShowStreakModal] = useState(false);
   const [showAchievementsModal, setShowAchievementsModal] = useState(false);
@@ -114,32 +128,6 @@ export const Navbar: React.FC = () => {
     return 'Algorithm Grandmaster';
   };
 
-  const tabs = [
-    { id: 'home', label: 'Home', icon: LayoutDashboard, badge: 'Overview' },
-    { id: 'quest', label: 'Quests', icon: Sparkles, badge: '5 AM POTD' },
-    { id: 'strivers-sheet', label: "Striver's A2Z Sheet", icon: Target, badge: 'A2Z 346 Qs' },
-    { id: 'leaderboard', label: 'World Leaderboard', icon: Trophy, badge: 'Live Global' },
-    { id: 'chat', label: 'Community & Voice Chat', icon: MessagesSquare, badge: 'Voice Live' },
-    { id: 'syllabus', label: 'CS 201 Syllabus', icon: GraduationCap, badge: 'Standard 10-Mod' },
-    { id: 'profile', label: 'My Work & Live Stats', icon: UserCheck, badge: 'GitHub • CF • LC' },
-    { id: 'skilltree', label: 'Skill Tree', icon: GitBranch, badge: 'RPG Sphere' },
-    { id: 'theory', label: 'Theory', icon: BookOpen },
-    { id: 'visualizer', label: 'Visualizer', icon: Compass, badge: '8 Modes' },
-    { id: 'benchmark', label: 'Big-O Profiler', icon: Gauge, badge: 'Live Speed' },
-    { id: 'hightech', label: 'High-Tech Cyber Lab', icon: Cpu, badge: 'Wasm • Raft' },
-    { id: 'duel', label: '1v1 Code Duel', icon: Swords, badge: 'VS Bugsy' },
-    { id: 'interview', label: 'FAANG Interview', icon: Briefcase, badge: 'Live Mock' },
-    { id: 'bughunt', label: 'Bug Hunt', icon: Bug, badge: `${stats.bugHuntDefeated.length}/5` },
-    { id: 'ide', label: 'Python IDE', icon: Code2, badge: 'VS Code' },
-    { id: 'lecture-studio', label: 'Core CS Subjects Studio', icon: Video, badge: '14+ Subjects' },
-    { id: 'blitz', label: 'Speed Blitz', icon: Zap, badge: '60s' },
-    { id: 'inventory', label: 'Loot & Arsenal', icon: Package, badge: `${stats.inventory.length}` },
-    { id: 'flashcards', label: 'Flashcards', icon: Layers, badge: 'SRS' },
-    { id: 'codeforces', label: 'Codeforces', icon: Globe },
-    { id: 'boss', label: 'Boss Battle', icon: Trophy, badge: stats.bossBeaten ? 'Vanquished!' : 'Bugsy' },
-    { id: 'cheatsheet', label: 'Cheat Sheet', icon: FileSpreadsheet },
-  ];
-
   const handleSaveGit = (e: React.FormEvent) => {
     e.preventDefault();
     saveGitHubConfig({
@@ -161,12 +149,10 @@ export const Navbar: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           {/* Top Bar: Brand + Stats & Quick Actions */}
           <div className="flex items-center justify-between py-2.5 gap-4">
-            {/* Logo */}
+            {/* Dynamic Subject Brand */}
             <div
-              onClick={() => {
-                if (activeSaga === 'dsa') setActiveTab('quest');
-              }}
-              className="flex items-center gap-2.5 cursor-pointer group"
+              onClick={() => setSagaSubTab(currentSagaCfg.defaultTab)}
+              className="flex items-center gap-2.5 cursor-pointer group shrink-0"
             >
               {activeSaga === 'dsa' ? (
                 <ByteAvatar size="sm" mood="happy" className="transform group-hover:scale-105 transition" />
@@ -181,161 +167,46 @@ export const Navbar: React.FC = () => {
               ) : activeSaga === 'roadmap' ? (
                 <ProfessorAvatar size="sm" mood="wise" className="transform group-hover:scale-105 transition" />
               ) : (
-                <ProfTupleAvatar size="sm" mood="wise" className="transform group-hover:scale-105 transition" />
+                <ProfessorAvatar size="sm" mood="wise" className="transform group-hover:scale-105 transition" />
               )}
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-extrabold text-lg sm:text-xl text-white tracking-tight">
-                    {activeSaga === 'dsa'
-                      ? 'ALGORITHM ADVENTURES'
-                      : activeSaga === 'sql'
-                      ? 'SQL & DATA LAB'
-                      : activeSaga === 'prisma'
-                      ? 'PRISMA ORM v7'
-                      : activeSaga === 'linear-algebra'
-                      ? 'LINEAR ALGEBRA'
-                      : activeSaga === 'python-dsa'
-                      ? 'PYTHON + DSA STUDIO'
-                      : activeSaga === 'roadmap'
-                      ? 'MASTER ROADMAP'
-                      : 'WEB DEV UNIVERSE'}
+                  <span className="font-extrabold text-lg sm:text-xl text-white tracking-tight uppercase">
+                    {currentSagaCfg.brandTitle}
                   </span>
-                  <span
-                    className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                      activeSaga === 'dsa'
-                        ? 'bg-amber-400/15 text-amber-300 border-amber-400/30'
-                        : activeSaga === 'sql'
-                        ? 'bg-purple-500/15 text-purple-300 border-purple-400/30'
-                        : activeSaga === 'prisma'
-                        ? 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30'
-                        : activeSaga === 'linear-algebra'
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
-                        : activeSaga === 'python-dsa'
-                        ? 'bg-amber-500/15 text-amber-300 border-amber-400/30'
-                        : activeSaga === 'roadmap'
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
-                        : 'bg-amber-500/15 text-amber-300 border-amber-400/30'
-                    }`}
-                  >
-                    {activeSaga === 'dsa'
-                      ? 'DSA Studio'
-                      : activeSaga === 'sql'
-                      ? 'PostgreSQL'
-                      : activeSaga === 'prisma'
-                      ? 'ORM v7'
-                      : activeSaga === 'linear-algebra'
-                      ? 'LinAlg'
-                      : activeSaga === 'python-dsa'
-                      ? 'Vol. 1'
-                      : activeSaga === 'roadmap'
-                      ? 'Full-Stack'
-                      : 'Web Dev'}
+                  <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-amber-400/15 text-amber-300 border-amber-400/30">
+                    {currentSagaCfg.brandBadge}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 font-normal">
-                  {activeSaga === 'dsa'
-                    ? 'Gamified Data Structures, Real-Time Algorithms & Competitive Quests'
-                    : activeSaga === 'sql'
-                    ? 'Semester 3 Survival Guide • PostgreSQL Edition'
-                    : activeSaga === 'prisma'
-                    ? 'The Full Guide • Node.js + Express + Prisma v7'
-                    : activeSaga === 'linear-algebra'
-                    ? 'From Systems of Equations to the Four Fundamental Subspaces'
-                    : activeSaga === 'python-dsa'
-                    ? 'The Ultimate Study Adventure • Sid, Prof. Py & Buggy'
-                    : activeSaga === 'roadmap'
-                    ? '10 Phases • 6 Ladder Projects • 20h/Week Rhythm'
-                    : 'HTML • CSS • Tailwind • React • TypeScript Classics'}
+                <p className="text-[11px] text-slate-400 font-normal hidden sm:block truncate max-w-md">
+                  {currentSagaCfg.subtitle}
                 </p>
               </div>
             </div>
 
-            {/* Classic Saga Switcher Segmented Control */}
-            <div className="flex items-center p-1 bg-[#05070e] rounded-xl border border-slate-800/80 shadow-inner">
-              <button
-                onClick={() => setActiveSaga('dsa')}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  activeSaga === 'dsa'
-                    ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">DSA (Python)</span>
-                <span className="sm:hidden">DSA</span>
-              </button>
-              <button
-                onClick={() => setActiveSaga('sql')}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  activeSaga === 'sql'
-                    ? 'bg-purple-600 text-white font-bold shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                }`}
-              >
-                <Database className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">SQL (Postgres)</span>
-                <span className="sm:hidden">SQL</span>
-              </button>
-              <button
-                onClick={() => setActiveSaga('prisma')}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  activeSaga === 'prisma'
-                    ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                }`}
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Prisma v7</span>
-                <span className="sm:hidden">Prisma</span>
-              </button>
-              <button
-                onClick={() => setActiveSaga('linear-algebra')}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  activeSaga === 'linear-algebra'
-                    ? 'bg-emerald-500 text-slate-950 font-bold shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                }`}
-              >
-                <Calculator className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Linear Algebra</span>
-                <span className="sm:hidden">LinAlg</span>
-              </button>
-              <button
-                onClick={() => setActiveSaga('web-dev')}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  activeSaga === 'web-dev'
-                    ? 'bg-sky-500 text-slate-950 font-bold shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                }`}
-              >
-                <Globe className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Web Dev</span>
-                <span className="sm:hidden">WebDev</span>
-              </button>
-              <button
-                onClick={() => setActiveSaga('python-dsa')}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  activeSaga === 'python-dsa'
-                    ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Python + DSA</span>
-                <span className="sm:hidden">Py+DSA</span>
-              </button>
-              <button
-                onClick={() => setActiveSaga('roadmap')}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  activeSaga === 'roadmap'
-                    ? 'bg-emerald-500 text-slate-950 font-bold shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
-                }`}
-              >
-                <Compass className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Master Roadmap</span>
-                <span className="sm:hidden">Roadmap</span>
-              </button>
+            {/* Dynamic All-8 Subjects Switcher Segmented Control */}
+            <div className="flex items-center p-1 bg-[#05070e] rounded-xl border border-slate-800/80 shadow-inner overflow-x-auto no-scrollbar max-w-full">
+              {ALL_SAGA_LIST.map((saga) => {
+                const Icon = saga.icon;
+                const isSelected = activeSaga === saga.id;
+                return (
+                  <button
+                    key={saga.id}
+                    onClick={() => {
+                      sound.playPop();
+                      setActiveSaga(saga.id);
+                    }}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                      isSelected
+                        ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
+                        : 'text-slate-400 hover:text-white hover:bg-slate-800/50'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{saga.brandShortTitle}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Gamification Stats: Streak, Shields, XP, Level */}
@@ -505,16 +376,19 @@ export const Navbar: React.FC = () => {
             </div>
           </div>
 
-          {/* Navigation Tabs Bar */}
-          {activeSaga === 'dsa' && (
-            <nav className="flex items-center gap-1.5 overflow-x-auto py-2 no-scrollbar border-t border-slate-800/80">
-              {tabs.map(tab => {
+          {/* Subject-Specific Navigation Categories Bar (ONLY selected subject tabs shown!) */}
+          <nav className="flex items-center justify-between gap-2 overflow-x-auto py-2 no-scrollbar border-t border-slate-800/80">
+            <div className="flex items-center gap-1.5">
+              {activeSubjectTabs.map((tab) => {
                 const Icon = tab.icon;
-                const isActive = activeTab === tab.id;
+                const isActive = activeSagaSubTab === tab.id;
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      sound.playPop();
+                      setSagaSubTab(tab.id);
+                    }}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-xl font-medium text-xs whitespace-nowrap transition-all cursor-pointer ${
                       isActive
                         ? 'bg-amber-400/15 text-amber-300 border border-amber-400/40 shadow-sm font-bold'
@@ -537,68 +411,17 @@ export const Navbar: React.FC = () => {
                   </button>
                 );
               })}
-            </nav>
-          )}
-
-          {activeSaga === 'sql' && (
-            <div className="flex items-center justify-between py-2 border-t border-[#1e2337] text-xs">
-              <div className="flex items-center gap-2">
-                <span className="bg-[#FFB703] text-black px-2 py-0.5 rounded font-bangers text-xs tracking-wider animate-pulse">
-                  POSTGRESQL 16 EDITION ACTIVE
-                </span>
-                <span className="text-gray-400 hidden md:inline text-[11px]">
-                  Prof. Tuple, Sam & Nully • 80 Belts • 13 Comic Chapters • In-Memory SQL Engine
-                </span>
-              </div>
+            </div>
+            {activeSaga !== 'dsa' && (
               <button
                 onClick={() => setActiveSaga('dsa')}
-                className="text-xs text-[#38B6FF] hover:underline font-bold flex items-center gap-1 cursor-pointer transition hover:translate-x-1"
+                className="text-xs text-[#38B6FF] hover:underline font-bold flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0 pl-2"
               >
                 <Zap className="w-3.5 h-3.5" />
-                <span>Return to DSA Saga (Python) →</span>
+                <span>DSA Home →</span>
               </button>
-            </div>
-          )}
-
-          {activeSaga === 'prisma' && (
-            <div className="flex items-center justify-between py-2 border-t border-[#1e2337] text-xs">
-              <div className="flex items-center gap-2">
-                <span className="bg-[#06B6D4] text-black px-2 py-0.5 rounded font-bangers text-xs tracking-wider animate-pulse">
-                  PRISMA ORM v7 EDITION ACTIVE
-                </span>
-                <span className="text-gray-400 hidden md:inline text-[11px]">
-                  Pri, Nova & Bug • 14 Levels • Interactive Query Studio • 43 Flashcards • Word Search
-                </span>
-              </div>
-              <button
-                onClick={() => setActiveSaga('dsa')}
-                className="text-xs text-[#38B6FF] hover:underline font-bold flex items-center gap-1 cursor-pointer transition hover:translate-x-1"
-              >
-                <Zap className="w-3.5 h-3.5" />
-                <span>Return to DSA Saga (Python) →</span>
-              </button>
-            </div>
-          )}
-
-          {activeSaga === 'roadmap' && (
-            <div className="flex items-center justify-between py-2 border-t border-[#1e2337] text-xs">
-              <div className="flex items-center gap-2">
-                <span className="bg-[#10B981] text-black px-2 py-0.5 rounded font-bangers text-xs tracking-wider animate-pulse">
-                  40-WEEK MASTER ROADMAP ACTIVE
-                </span>
-                <span className="text-gray-400 hidden md:inline text-[11px]">
-                  Full-Stack, CS Fundamentals &amp; AI • 10 Phases • 6 Ladder Projects • 150+ Resources
-                </span>
-              </div>
-              <button
-                onClick={() => setActiveSaga('dsa')}
-                className="text-xs text-[#38B6FF] hover:underline font-bold flex items-center gap-1 cursor-pointer transition hover:translate-x-1"
-              >
-                <Zap className="w-3.5 h-3.5" />
-                <span>Return to DSA Saga (Python) →</span>
-              </button>
-            </div>
-          )}
+            )}
+          </nav>
         </div>
       </header>
 
@@ -836,7 +659,8 @@ export const Navbar: React.FC = () => {
               <button
                 onClick={() => {
                   setShowStreakModal(false);
-                  setActiveTab('quest');
+                  setActiveSaga('dsa');
+                  setSagaSubTab('quest', 'dsa');
                 }}
                 className="px-4 py-2 rounded-xl text-xs font-bold bg-[#FBBF24] hover:bg-[#f59e0b] text-black font-bangers border border-black shadow-comic-sm transition cursor-pointer"
               >

@@ -34,6 +34,7 @@ import {
 import { sound } from '../utils/soundEffects';
 import confetti from 'canvas-confetti';
 import { syncActiveScores, resetActiveScores } from '../utils/universalLeaderboardService';
+import { DEFAULT_SAGA_TABS, SAGA_CONFIGS } from '../utils/sagaRegistry';
 
 export type ActiveSaga = 'dsa' | 'sql' | 'prisma' | 'linear-algebra' | 'calculus' | 'web-dev' | 'python-dsa' | 'roadmap';
 export type LayoutMode = 'vertical-panel' | 'top-bar';
@@ -41,6 +42,9 @@ export type LayoutMode = 'vertical-panel' | 'top-bar';
 interface CourseContextType {
   activeSaga: ActiveSaga;
   setActiveSaga: (saga: ActiveSaga) => void;
+  sagaTabs: Record<ActiveSaga, string>;
+  activeSagaSubTab: string;
+  setSagaSubTab: (tab: string, saga?: ActiveSaga) => void;
   layoutMode: LayoutMode;
   setLayoutMode: (mode: LayoutMode) => void;
   isSidebarCollapsed: boolean;
@@ -169,20 +173,38 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return withCommits;
   });
 
-  const [activeSaga, setActiveSaga] = useState<ActiveSaga>(() => {
+  const [activeSaga, setActiveSagaState] = useState<ActiveSaga>(() => {
     try {
       const saved = localStorage.getItem('ada_active_saga');
-      if (saved && ['dsa', 'sql', 'prisma', 'linear-algebra', 'web-dev', 'python-dsa', 'roadmap'].includes(saved)) {
+      if (saved && ['dsa', 'sql', 'prisma', 'linear-algebra', 'calculus', 'web-dev', 'python-dsa', 'roadmap'].includes(saved)) {
         return saved as ActiveSaga;
       }
     } catch {}
     return 'dsa';
   });
 
+  const [sagaTabs, setSagaTabs] = useState<Record<ActiveSaga, string>>(() => ({
+    ...DEFAULT_SAGA_TABS,
+  }));
+
+  const setActiveSaga = (saga: ActiveSaga) => {
+    setActiveSagaState(saga);
+    const cfg = SAGA_CONFIGS[saga];
+    if (cfg && typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--a', cfg.accentPrimary);
+      document.documentElement.style.setProperty('--a2', cfg.accentSecondary);
+    }
+  };
+
   useEffect(() => {
     try {
       localStorage.setItem('ada_active_saga', activeSaga);
     } catch {}
+    const cfg = SAGA_CONFIGS[activeSaga];
+    if (cfg && typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--a', cfg.accentPrimary);
+      document.documentElement.style.setProperty('--a2', cfg.accentSecondary);
+    }
   }, [activeSaga]);
 
   // Master Roadmap State Persistence
@@ -957,6 +979,15 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       value={{
         activeSaga,
         setActiveSaga,
+        sagaTabs,
+        activeSagaSubTab: activeSaga === 'dsa' ? activeTab : (sagaTabs[activeSaga] || DEFAULT_SAGA_TABS[activeSaga]),
+        setSagaSubTab: (tab: string, saga?: ActiveSaga) => {
+          const targetSaga = saga || activeSaga;
+          setSagaTabs((prev) => ({ ...prev, [targetSaga]: tab }));
+          if (targetSaga === 'dsa') {
+            setActiveTab(tab);
+          }
+        },
         layoutMode,
         setLayoutMode,
         isSidebarCollapsed,

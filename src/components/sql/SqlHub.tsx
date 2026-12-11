@@ -47,10 +47,10 @@ import { useCourse } from '../../context/CourseContext';
 import { SqlExplainStudio } from './SqlExplainStudio';
 
 export const SqlHub: React.FC = () => {
-  const { triggerBurst } = useCourse();
-  const [activeSubTab, setActiveSubTab] = useState<
-    'dataset' | 'belts' | 'studio' | 'chapters' | 'nully' | 'normalization' | 'errors' | 'boss' | 'explain'
-  >('belts');
+  const { triggerBurst, sagaTabs, setSagaSubTab } = useCourse();
+  type SqlSubTab = 'dataset' | 'belts' | 'studio' | 'chapters' | 'nully' | 'normalization' | 'errors' | 'boss' | 'explain';
+  const activeSubTab = (sagaTabs.sql || 'belts') as SqlSubTab;
+  const setActiveSubTab = (t: SqlSubTab) => setSagaSubTab(t, 'sql');
 
   // Active Belt Filter
   const [selectedBelt, setSelectedBelt] = useState<SqlBelt | 'all'>('white');
