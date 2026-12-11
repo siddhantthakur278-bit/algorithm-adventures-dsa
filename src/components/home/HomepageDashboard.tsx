@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useCourse } from '../../context/CourseContext';
 import {
   Sparkles,
@@ -41,6 +42,7 @@ import {
 } from '../../data/striversA2ZData';
 import { CODER_ARMY_MODULES, CODER_ARMY_LECTURES } from '../../data/coderArmyData';
 import { OTHER_ACADEMIC_SUBJECTS } from '../../data/otherSubjectsData';
+import { SUBJECT_QUIZZES, SUBJECT_CODING_CHALLENGES } from '../../data/subjectQuizzesAndCodingData';
 import { hallOfFameProblems } from '../../data/hallOfFameData';
 
 export interface CustomTodoTask {
@@ -453,98 +455,327 @@ export const HomepageDashboard: React.FC = () => {
   const completedTodosCount = evaluatedTasks.filter((t) => t.completed).length;
   const autoDetectedCount = evaluatedTasks.filter((t) => t.autoDetected).length;
 
+  // Compute global mastery ring & specialization track stats
+  const xpLevelPercent = Math.min(100, Math.round(((stats.xp % 300) / 300) * 100));
+  const solvedQuizSet = useMemo(() => {
+    try {
+      return new Set<string>(JSON.parse(localStorage.getItem('ada_subject_quizzes_solved') || '[]'));
+    } catch {
+      return new Set<string>();
+    }
+  }, []);
+  const solvedCodingSet = useMemo(() => {
+    try {
+      return new Set<string>(JSON.parse(localStorage.getItem('ada_subject_coding_solved') || '[]'));
+    } catch {
+      return new Set<string>();
+    }
+  }, []);
+
+  const overallReadiness = Math.min(
+    100,
+    Math.round(
+      dailyTasksProgressPercent * 0.45 +
+        Math.min(100, Number(striverPercent) * 2.5) * 0.3 +
+        Math.min(100, Number(lecturePercent) * 2.5) * 0.25
+    )
+  );
+
+  const featuredTrackCards = [
+    {
+      id: 'discrete-math',
+      title: 'Discrete Mathematics',
+      icon: '🔢',
+      accent: '#06B6D4',
+      lectures: 16,
+      tag: 'CS 203',
+    },
+    {
+      id: 'dba',
+      title: 'DBA & PostgreSQL Internals',
+      icon: '🛡️',
+      accent: '#10B981',
+      lectures: 14,
+      tag: 'CS 310',
+    },
+    {
+      id: 'system-design',
+      title: 'System Design HLD',
+      icon: '🏗️',
+      accent: '#EC4899',
+      lectures: 16,
+      tag: 'CS 401',
+    },
+    {
+      id: 'ml-ai',
+      title: 'AI, ML & Transformers',
+      icon: '🤖',
+      accent: '#F472B6',
+      lectures: 16,
+      tag: 'CS 501',
+    },
+    {
+      id: 'crypto-blockchain',
+      title: 'Crypto & Blockchain',
+      icon: '⛓️',
+      accent: '#F59E0B',
+      lectures: 14,
+      tag: 'CS 512',
+    },
+    {
+      id: 'calculus',
+      title: 'Calculus 1 Masterclass',
+      icon: '📐',
+      accent: '#8B5CF6',
+      lectures: 32,
+      tag: 'MATH 101',
+    },
+  ];
+
+  const openTrackInStudio = (trackId: string) => {
+    sound.playPop();
+    if (trackId === 'calculus') {
+      setActiveSaga('calculus');
+      setActiveTab('calculus');
+      return;
+    }
+    (window as any).__adaPendingStudioTrack = trackId;
+    setActiveSaga('dsa');
+    setActiveTab('lecture-studio');
+    window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: trackId } }));
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8 animate-in fade-in duration-300">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: 'easeOut' }}
+      className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-7"
+    >
       {/* ========================================================================= */}
-      {/* 1. HERO & WELCOME BANNER                                                  */}
+      {/* 1. ASYMMETRIC BENTO HERO GRID (8 COLS COMMAND + 4 COLS READINESS RING)    */}
       {/* ========================================================================= */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0c1022] via-[#0f152d] to-[#151c3a] border border-white/10 shadow-2xl p-6 sm:p-8">
-        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 font-mono text-xs font-bold border border-amber-400/30 flex items-center gap-1.5 shadow-sm">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                Algorithm Adventures Command Center
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-mono text-[11px] font-semibold border border-emerald-500/30 flex items-center gap-1">
-                <Flame className="w-3 h-3 text-emerald-400 fill-emerald-400" />
-                {realStreak.currentStreak} Day Streak ({streakMultiplier}x Multiplier)
-              </span>
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+        {/* Left 8 Cols: Welcome & Quick Actions Deck */}
+        <div className="xl:col-span-8 sys-panel rounded-3xl p-6 sm:p-7 relative overflow-hidden flex flex-col justify-between gap-5">
+          <div className="sys-scanline" />
+          <div className="relative z-10 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 font-mono text-xs font-bold border border-amber-400/30 flex items-center gap-1.5 shadow-sm">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  Command Center OS
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-mono text-[11px] font-semibold border border-emerald-500/30 flex items-center gap-1.5">
+                  <Flame className="w-3 h-3 text-emerald-400 fill-emerald-400" />
+                  <span>{realStreak.currentStreak}d Streak ({streakMultiplier}x)</span>
+                </span>
+              </div>
+
+              <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                <div className="sys-eq text-emerald-400" aria-hidden="true">
+                  <span className="eq-bar" />
+                  <span className="eq-bar" />
+                  <span className="eq-bar" />
+                  <span className="eq-bar" />
+                </div>
+                <span>COHORT DAY {scheduleState.dayNumber}</span>
+              </div>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Welcome to Your DSA Journey,{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-amber-200">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+              Architecting Mastery,{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-400 to-cyan-300">
                 {stats.activeTitle || 'Code Architect'}
               </span>
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Track your daily quest milestones, live curriculum coverage, performance stats, and your smart auto-verified to-do list in one centralized workspace.
+              Unified engineering cockpit: real-time problem telemetry, 18-step A2Z mastery, 20 verified video tracks, interactive quizzes, and automated coding labs.
             </p>
           </div>
 
-          {/* Quick Action Navigation Buttons */}
-          <div className="flex flex-wrap gap-2.5 shrink-0">
-            <button
-              onClick={() => {
-                sound.playPop();
-                loadProblemInIDE(scheduleState.potdProblem);
-                setActiveTab('ide');
-              }}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-comic-sm transition cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>Solve Today&apos;s POTD</span>
-            </button>
+          {/* Segmented Daily Quest Completion Bar + Flex Action Bar */}
+          <div className="relative z-10 space-y-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="text-slate-400 uppercase tracking-wider">Daily Quest Pipeline</span>
+                <span className="text-cyan-300 font-bold tabular-nums">
+                  {dailyTasksCompletedCount}/{dailyTasks.length} Stages Complete ({dailyTasksProgressPercent}%)
+                </span>
+              </div>
+              <div className="sys-segment-bars">
+                {dailyTasks.map((t) => (
+                  <div
+                    key={t.id}
+                    className={`sys-segment-bar ${t.done ? 'active' : ''}`}
+                    title={`${t.title}: ${t.done ? 'Done' : 'Pending'}`}
+                  />
+                ))}
+              </div>
+            </div>
 
-            <button
-              onClick={() => {
-                sound.playPop();
-                setActiveTab('strivers-sheet');
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/10 text-xs font-semibold transition cursor-pointer"
-            >
-              <Target className="w-3.5 h-3.5 text-amber-400" />
-              <span>Striver A2Z Sheet</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <motion.button
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => {
+                  sound.playPop();
+                  loadProblemInIDE(scheduleState.potdProblem);
+                  setActiveTab('ide');
+                }}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Solve Today&apos;s POTD</span>
+              </motion.button>
 
-            <button
-              onClick={() => {
-                sound.playPop();
-                setActiveTab('lecture-studio');
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/10 text-xs font-semibold transition cursor-pointer"
-            >
-              <Video className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Studio Hub</span>
-            </button>
+              <motion.button
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => {
+                  sound.playPop();
+                  setActiveTab('strivers-sheet');
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/10 text-xs font-semibold transition cursor-pointer"
+              >
+                <Target className="w-3.5 h-3.5 text-amber-400" />
+                <span>Striver A2Z Sheet</span>
+              </motion.button>
 
-            <button
-              onClick={() => {
-                sound.playPop();
-                setActiveTab('visualizer');
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-950/60 hover:bg-purple-900/80 text-purple-300 hover:text-white border border-purple-500/40 text-xs font-semibold transition cursor-pointer"
-            >
-              <Zap className="w-3.5 h-3.5 text-purple-400" />
-              <span>DP Visualizer</span>
-            </button>
+              <motion.button
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => {
+                  sound.playPop();
+                  setActiveTab('lecture-studio');
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 hover:text-white border border-white/10 text-xs font-semibold transition cursor-pointer"
+              >
+                <Video className="w-3.5 h-3.5 text-cyan-400" />
+                <span>CS &amp; Math Studio</span>
+              </motion.button>
+
+              <motion.button
+                whileHover={{ scale: 1.03, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => {
+                  sound.playPop();
+                  setActiveTab('visualizer');
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-950/60 hover:bg-purple-900/80 text-purple-300 hover:text-white border border-purple-500/40 text-xs font-semibold transition cursor-pointer"
+              >
+                <Zap className="w-3.5 h-3.5 text-purple-400" />
+                <span>DP Visualizer</span>
+              </motion.button>
+            </div>
           </div>
         </div>
 
-        {/* Ambient Gradient Glows */}
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-1/3 -mb-12 w-80 h-80 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
+        {/* Right 4 Cols: Animated Circular SVG Readiness Gauge */}
+        <div className="xl:col-span-4 sys-panel rounded-3xl p-6 flex flex-col justify-between gap-4 relative overflow-hidden">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">
+              System Readiness
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono text-[10px] font-bold">
+              LIVE TELEMETRY
+            </span>
+          </div>
+
+          <div className="flex items-center gap-5">
+            <div className="relative w-24 h-24 shrink-0">
+              <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  stroke="rgba(255,255,255,0.08)"
+                  strokeWidth="8"
+                  fill="none"
+                />
+                <motion.circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  stroke="url(#heroReadinessGrad)"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  fill="none"
+                  strokeDasharray={251.2}
+                  initial={{ strokeDashoffset: 251.2 }}
+                  animate={{ strokeDashoffset: 251.2 * (1 - overallReadiness / 100) }}
+                  transition={{ duration: 1.1, ease: 'easeOut' }}
+                />
+                <defs>
+                  <linearGradient id="heroReadinessGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#38BDF8" />
+                    <stop offset="100%" stopColor="#F59E0B" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-xl font-extrabold text-white font-mono tabular-nums">
+                  {overallReadiness}%
+                </span>
+                <span className="text-[9px] text-slate-400 font-mono uppercase">Ready</span>
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-2.5 text-xs font-mono">
+              <div>
+                <div className="flex justify-between text-[10px] text-slate-400 mb-1">
+                  <span>Daily Quests</span>
+                  <span className="text-cyan-300 tabular-nums">{dailyTasksProgressPercent}%</span>
+                </div>
+                <div className="sys-bar-track">
+                  <div
+                    className="sys-bar-fill bg-gradient-to-r from-cyan-400 to-sky-400"
+                    style={{ width: `${dailyTasksProgressPercent}%` }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex justify-between text-[10px] text-slate-400 mb-1">
+                  <span>A2Z Sheet</span>
+                  <span className="text-amber-300 tabular-nums">{striverPercent}%</span>
+                </div>
+                <div className="sys-bar-track">
+                  <div
+                    className="sys-bar-fill bg-gradient-to-r from-amber-400 to-orange-400"
+                    style={{ width: `${Math.max(4, Number(striverPercent))}%` }}
+                  />
+                </div>
+              </div>
+              <div>
+                <div className="flex justify-between text-[10px] text-slate-400 mb-1">
+                  <span>Video Studio</span>
+                  <span className="text-emerald-300 tabular-nums">{lecturePercent}%</span>
+                </div>
+                <div className="sys-bar-track">
+                  <div
+                    className="sys-bar-fill bg-gradient-to-r from-emerald-400 to-teal-400"
+                    style={{ width: `${Math.max(4, Number(lecturePercent))}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-white/10 text-[11px] font-mono text-slate-400">
+            <span>⏳ {scheduleState.hoursRemainingToday}h left before 5AM reset</span>
+            <span className="text-amber-300 font-bold">Lv.{stats.level}</span>
+          </div>
+        </div>
       </div>
 
       {/* ========================================================================= */}
-      {/* 2. STATS & ANALYTICS HUD                                                  */}
+      {/* 2. STATS & ANALYTICS HUD (4-COL SYSTEMATIC KPI MATRIX)                    */}
       {/* ========================================================================= */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="p-1 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30">
+            <span className="p-1.5 rounded-xl bg-amber-400/15 text-amber-300 border border-amber-400/30">
               <BarChart3 className="w-4 h-4" />
             </span>
             <h2 className="font-bangers text-xl sm:text-2xl text-white tracking-wide">
@@ -558,15 +789,15 @@ export const HomepageDashboard: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Card 1: Total XP & Level */}
-          <div className="p-5 rounded-2xl bg-[#090d19] border border-white/10 space-y-3 relative overflow-hidden group hover:border-amber-400/40 transition">
+          <div className="sys-panel sys-panel-interactive p-5 rounded-2xl space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono text-slate-400">Total Experience</span>
-              <span className="p-1.5 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30 text-xs font-bold font-mono tabular-nums">
                 Lvl {stats.level}
               </span>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">
+              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums">
                 {stats.xp.toLocaleString()}{' '}
                 <span className="text-xs text-amber-400 font-sans">XP</span>
               </div>
@@ -574,32 +805,31 @@ export const HomepageDashboard: React.FC = () => {
                 {stats.activeTitle || 'Algorithm Novice'}
               </p>
             </div>
-            {/* Progress to next level */}
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <div className="flex justify-between text-[10px] font-mono text-slate-400">
-                <span>Next Rank</span>
-                <span>Level {stats.level + 1}</span>
+                <span>Rank Progress</span>
+                <span className="text-amber-300 tabular-nums">{xpLevelPercent}% → Lvl {stats.level + 1}</span>
               </div>
-              <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
+              <div className="sys-bar-track">
                 <div
-                  className="h-full bg-gradient-to-r from-amber-400 to-orange-400 rounded-full transition-all duration-500"
-                  style={{ width: `${Math.min(100, (stats.xp % 1000) / 10)}%` }}
+                  className="sys-bar-fill bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-300"
+                  style={{ width: `${Math.max(8, xpLevelPercent)}%` }}
                 />
               </div>
             </div>
           </div>
 
           {/* Card 2: Streak & Consistency */}
-          <div className="p-5 rounded-2xl bg-[#090d19] border border-white/10 space-y-3 relative overflow-hidden group hover:border-emerald-500/40 transition">
+          <div className="sys-panel sys-panel-interactive p-5 rounded-2xl space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono text-slate-400">Streak &amp; Shields</span>
-              <span className="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold font-mono flex items-center gap-1">
-                <Flame className="w-3 h-3 fill-emerald-400 text-emerald-400" />
+              <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold font-mono flex items-center gap-1 tabular-nums">
+                <Flame className="w-3 h-3 fill-emerald-400 text-emerald-400 animate-flame" />
                 {realStreak.currentStreak}d
               </span>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono flex items-center gap-2">
+              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono flex items-center gap-2 tabular-nums">
                 <span>{realStreak.currentStreak}</span>
                 <span className="text-xs text-emerald-400 font-sans font-semibold">Days Active</span>
               </div>
@@ -607,7 +837,7 @@ export const HomepageDashboard: React.FC = () => {
                 Best Record: <strong className="text-white">{stats.bestStreak} days</strong>
               </p>
             </div>
-            <div className="flex items-center justify-between pt-1 text-[11px] font-mono text-slate-400 border-t border-white/5">
+            <div className="flex items-center justify-between pt-1.5 text-[11px] font-mono text-slate-400 border-t border-white/10">
               <span className="flex items-center gap-1">
                 <Shield className="w-3 h-3 text-cyan-400" />
                 {stats.shieldCount} Shields
@@ -617,15 +847,15 @@ export const HomepageDashboard: React.FC = () => {
           </div>
 
           {/* Card 3: Solved Problems Breakdown */}
-          <div className="p-5 rounded-2xl bg-[#090d19] border border-white/10 space-y-3 relative overflow-hidden group hover:border-purple-500/40 transition">
+          <div className="sys-panel sys-panel-interactive p-5 rounded-2xl space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono text-slate-400">Solved Problems</span>
-              <span className="p-1.5 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 text-xs font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 text-xs font-bold font-mono tabular-nums">
                 {stats.solvedProblemIds.length + solvedStriverCount} Total
               </span>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">
+              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums">
                 {solvedStriverCount}
                 <span className="text-xs text-slate-400 font-normal"> / {totalStriverCount}</span>
               </div>
@@ -633,28 +863,26 @@ export const HomepageDashboard: React.FC = () => {
                 Striver A2Z Sheet ({striverPercent}%)
               </p>
             </div>
-            {/* Visual Difficulty Bars */}
-            <div className="space-y-1">
-              <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden flex">
+            <div className="space-y-1.5">
+              <div className="sys-bar-track">
                 <div
-                  className="h-full bg-emerald-400"
-                  style={{ width: `${Math.min(100, (solvedStriverCount / totalStriverCount) * 100)}%` }}
-                  title="Striver Solved"
+                  className="sys-bar-fill bg-gradient-to-r from-violet-400 to-emerald-400"
+                  style={{ width: `${Math.max(4, Math.min(100, (solvedStriverCount / totalStriverCount) * 100))}%` }}
                 />
               </div>
-              <div className="flex justify-between text-[10px] font-mono text-slate-400">
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 tabular-nums">
                 <span className="text-emerald-400 font-bold">{solvedStriverCount} Solved</span>
-                <span>{totalStriverCount - solvedStriverCount} Remaining</span>
+                <span>{totalStriverCount - solvedStriverCount} Left</span>
               </div>
             </div>
           </div>
 
           {/* Card 4: Daily Target & Quests */}
-          <div className="p-5 rounded-2xl bg-[#090d19] border border-white/10 space-y-3 relative overflow-hidden group hover:border-cyan-500/40 transition">
+          <div className="sys-panel sys-panel-interactive p-5 rounded-2xl space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono text-slate-400">Today&apos;s Target</span>
               <span
-                className={`p-1.5 rounded-lg border text-xs font-bold font-mono ${
+                className={`px-2 py-0.5 rounded-lg border text-xs font-bold font-mono ${
                   dailyTargetStatus.isTargetComplete
                     ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
                     : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30'
@@ -664,26 +892,25 @@ export const HomepageDashboard: React.FC = () => {
               </span>
             </div>
             <div>
-              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono">
+              <div className="text-2xl sm:text-3xl font-extrabold text-white font-mono tabular-nums">
                 {dailyTasksCompletedCount}{' '}
                 <span className="text-xs text-slate-400 font-normal">/ {dailyTasks.length} Done</span>
               </div>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <p className="text-[11px] text-slate-400 mt-0.5 truncate">
                 {dailyTargetStatus.isTargetComplete
-                  ? 'All daily targets met! Streak locked in.'
-                  : `${scheduleState.hoursRemainingToday}h remaining before 5:00 AM reset`}
+                  ? 'All daily targets met! Streak locked.'
+                  : `${scheduleState.hoursRemainingToday}h left before 5:00 AM reset`}
               </p>
             </div>
-            {/* Mini Progress Bar */}
-            <div className="space-y-1">
-              <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
+            <div className="space-y-1.5">
+              <div className="sys-bar-track">
                 <div
-                  className="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-500"
-                  style={{ width: `${dailyTasksProgressPercent}%` }}
+                  className="sys-bar-fill bg-gradient-to-r from-cyan-400 to-emerald-400"
+                  style={{ width: `${Math.max(6, dailyTasksProgressPercent)}%` }}
                 />
               </div>
-              <div className="flex justify-between text-[10px] font-mono text-slate-400">
-                <span>{dailyTasksProgressPercent}% of Daily Tasks</span>
+              <div className="flex justify-between text-[10px] font-mono text-slate-400 tabular-nums">
+                <span>{dailyTasksProgressPercent}% Daily</span>
                 <span className="text-cyan-400 font-semibold">{dailyTasksCompletedCount}/4</span>
               </div>
             </div>
@@ -692,12 +919,106 @@ export const HomepageDashboard: React.FC = () => {
       </div>
 
       {/* ========================================================================= */}
+      {/* 2.5 CORE CS, MATHS & WEB3 TRACKS EXPLORER GRID (NEW SYSTEMATIC CARDS)    */}
+      {/* ========================================================================= */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="p-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <Video className="w-4 h-4" />
+            </span>
+            <div>
+              <h2 className="font-bangers text-xl sm:text-2xl text-white tracking-wide">
+                VERIFIED SPECIALIZATION TRACKS (LECTURES, QUIZZES &amp; CODING LABS)
+              </h2>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              sound.playPop();
+              setActiveTab('lecture-studio');
+            }}
+            className="text-xs font-mono text-amber-300 hover:text-white flex items-center gap-1 transition cursor-pointer"
+          >
+            <span>Open Full Studio (20 Tracks)</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {featuredTrackCards.map((track) => {
+            const qList = SUBJECT_QUIZZES.filter((q) => q.subjectId === track.id);
+            const cList = SUBJECT_CODING_CHALLENGES.filter((c) => c.subjectId === track.id);
+            const qDone = qList.filter((q) => solvedQuizSet.has(q.id)).length;
+            const cDone = cList.filter((c) => solvedCodingSet.has(c.id)).length;
+            const totalAssessments = qList.length + cList.length;
+            const masteryPct =
+              totalAssessments > 0 ? Math.round(((qDone + cDone) / totalAssessments) * 100) : 0;
+
+            return (
+              <motion.div
+                key={track.id}
+                whileHover={{ y: -3 }}
+                onClick={() => openTrackInStudio(track.id)}
+                className="sys-panel sys-panel-interactive p-4 rounded-2xl cursor-pointer group flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-lg border border-white/15 shrink-0"
+                      style={{ backgroundColor: `${track.accent}20` }}
+                    >
+                      {track.icon}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-white/10 text-slate-300 font-bold">
+                          {track.tag}
+                        </span>
+                        <span className="text-[10px] font-mono text-emerald-400 font-semibold">
+                          ● {track.lectures} Verified Videos
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-bold text-white group-hover:text-amber-300 transition truncate mt-0.5">
+                        {track.title}
+                      </h3>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-amber-300 group-hover:translate-x-0.5 transition shrink-0" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 tabular-nums">
+                    <span>
+                      {qList.length > 0 ? `${qDone}/${qList.length} Quizzes` : 'Simulator Included'}
+                    </span>
+                    <span>
+                      {cList.length > 0 ? `${cDone}/${cList.length} Coding Labs` : '32 Lectures'}
+                    </span>
+                  </div>
+                  <div className="sys-bar-track">
+                    <div
+                      className="sys-bar-fill"
+                      style={{
+                        width: `${Math.max(8, masteryPct)}%`,
+                        background: `linear-gradient(90deg, ${track.accent}, #F59E0B)`,
+                      }}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ========================================================================= */}
       {/* 3. TWO COLUMN GRID: TASKS PIPELINE (LEFT) & SMART TO-DO LIST (RIGHT)      */}
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* LEFT COLUMN: DAILY QUEST TASKS */}
-        <div className="bg-[#090d19] border border-white/10 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <div className="sys-panel rounded-3xl p-5 sm:p-6 space-y-5">
+          <div className="sys-card-header">
             <div className="flex items-center gap-2.5">
               <span className="p-2 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                 <Rocket className="w-4 h-4" />
@@ -780,8 +1101,8 @@ export const HomepageDashboard: React.FC = () => {
         </div>
 
         {/* RIGHT COLUMN: SMART TO-DO LIST (WITH AUTO-DETECTION) */}
-        <div className="bg-[#090d19] border border-white/10 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
-          <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <div className="sys-panel rounded-3xl p-5 sm:p-6 space-y-5">
+          <div className="sys-card-header">
             <div className="flex items-center gap-2.5">
               <span className="p-2 rounded-xl bg-purple-500/15 text-purple-300 border border-purple-500/30">
                 <ListTodo className="w-4 h-4" />
@@ -1047,7 +1368,7 @@ export const HomepageDashboard: React.FC = () => {
                 CURRICULUM COVERAGE BREAKDOWN
               </h2>
               <p className="text-xs text-slate-400 font-mono">
-                18 Striver Steps, 78 Coder Army Lectures &amp; 12 Academic Core Subjects
+                18 Striver Steps, 78 Coder Army Lectures &amp; 16 Core CS, DBA, ML, Crypto &amp; Maths Tracks
               </p>
             </div>
           </div>
@@ -1072,18 +1393,19 @@ export const HomepageDashboard: React.FC = () => {
             const isFinished = solvedInStep === totalInStep && totalInStep > 0;
 
             return (
-              <div
+              <motion.div
                 key={step.id}
+                whileHover={{ y: -2 }}
                 onClick={() => {
                   sound.playPop();
                   setActiveTab('strivers-sheet');
                 }}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer group space-y-2.5 ${
+                className={`sys-panel sys-panel-interactive p-4 rounded-2xl cursor-pointer group space-y-2.5 ${
                   isFinished
-                    ? 'bg-emerald-950/20 border-emerald-500/40 hover:border-emerald-400 shadow-sm'
+                    ? '!border-emerald-500/40'
                     : solvedInStep > 0
-                    ? 'bg-[#0a0e1c] border-amber-500/30 hover:border-amber-400/60'
-                    : 'bg-[#090d19] border-white/10 hover:border-white/20'
+                    ? '!border-amber-500/35'
+                    : ''
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -1094,7 +1416,7 @@ export const HomepageDashboard: React.FC = () => {
                     </span>
                   </div>
                   <span
-                    className={`text-[11px] font-mono font-bold ${
+                    className={`text-[11px] font-mono font-bold tabular-nums ${
                       isFinished
                         ? 'text-emerald-400'
                         : solvedInStep > 0
@@ -1110,29 +1432,29 @@ export const HomepageDashboard: React.FC = () => {
                   <h4 className="text-xs sm:text-sm font-bold text-white group-hover:text-amber-300 transition truncate">
                     {step.title}
                   </h4>
-                  <p className="text-[10px] text-slate-400 font-mono mt-0.5">
+                  <p className="text-[10px] text-slate-400 font-mono mt-0.5 tabular-nums">
                     {solvedInStep} / {totalInStep} Solved
                   </p>
                 </div>
 
-                {/* Progress bar */}
-                <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
+                {/* Animated Progress bar */}
+                <div className="sys-bar-track">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${
+                    className={`sys-bar-fill ${
                       isFinished
-                        ? 'bg-emerald-400'
+                        ? 'bg-gradient-to-r from-emerald-400 to-teal-300'
                         : solvedInStep > 0
-                        ? 'bg-amber-400'
+                        ? 'bg-gradient-to-r from-amber-400 to-orange-400'
                         : 'bg-slate-700'
                     }`}
-                    style={{ width: `${Math.max(solvedInStep > 0 ? 5 : 0, stepPercent)}%` }}
+                    style={{ width: `${Math.max(solvedInStep > 0 ? 6 : 0, stepPercent)}%` }}
                   />
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

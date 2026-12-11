@@ -595,19 +595,33 @@ export const LectureStudioHub: React.FC = () => {
     );
   });
 
+  const trackTotalLectures = currentAcademicSubject
+    ? currentAcademicSubject.lectures.length
+    : selectedTrack === 'coder-army'
+    ? CODER_ARMY_LECTURES.length
+    : CURATED_CS_LECTURES.length;
+  const trackCompletedCount = currentAcademicSubject
+    ? currentAcademicSubject.lectures.filter((l) => completedLectures.has(l.id)).length
+    : selectedTrack === 'coder-army'
+    ? CODER_ARMY_LECTURES.filter((l) => completedLectures.has(l.id)).length
+    : 0;
+  const trackProgressPct =
+    trackTotalLectures > 0 ? Math.round((trackCompletedCount / trackTotalLectures) * 100) : 0;
+
   return (
     <div className="max-w-[1780px] mx-auto px-2 sm:px-4 pt-3 pb-6 space-y-4 font-sans select-none scroll-mt-20">
       {/* Studio Top Control Deck */}
-      <div className="bg-[#0a0d18] border border-white/10 rounded-3xl p-3 sm:p-4 shadow-2xl flex flex-wrap items-center justify-between gap-3">
+      <div className="sys-panel rounded-3xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 relative overflow-hidden">
+        <div className="sys-scanline" />
         {/* Left: Branding & Dynamic Subject Info */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-lg shadow-md border border-amber-300 shrink-0">
+        <div className="flex items-center gap-3 relative z-10 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 font-black flex items-center justify-center text-lg shadow-lg border border-amber-200/60 shrink-0">
             {currentAcademicSubject ? currentAcademicSubject.icon : selectedTrack === 'curated' ? '🎓' : selectedTrack === 'custom' ? '🔗' : '⚔️'}
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-base sm:text-lg font-extrabold text-white tracking-tight flex items-center gap-2">
-                <span>
+                <span className="truncate">
                   {currentAcademicSubject
                     ? `${currentAcademicSubject.title} Masterclass`
                     : selectedTrack === 'curated'
@@ -621,9 +635,9 @@ export const LectureStudioHub: React.FC = () => {
                 </span>
               </h1>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 truncate max-w-2xl">
               {currentAcademicSubject
-                ? `${currentAcademicSubject.instructor} · Complete Topic Playlist & Detailed Academic Notes with Runnable Code`
+                ? `${currentAcademicSubject.instructor} · Verified Video Lectures, Interactive Quizzes & Coding Labs`
                 : selectedTrack === 'curated'
                 ? 'Hand-picked university and industry lectures from MIT, Harvard, Abdul Bari & NeetCode'
                 : selectedTrack === 'custom'
@@ -633,8 +647,29 @@ export const LectureStudioHub: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: Layout Switcher & Proportions */}
-        <div className="flex items-center gap-2">
+        {/* Center/Right Progress Pill + Layout Controls */}
+        <div className="flex flex-wrap items-center gap-2.5 relative z-10">
+          {/* Animated Track Completion Progress Bar */}
+          <div className="hidden 2xl:flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">
+            <div className="sys-eq text-emerald-400" aria-hidden="true">
+              <span className="eq-bar" />
+              <span className="eq-bar" />
+              <span className="eq-bar" />
+              <span className="eq-bar" />
+            </div>
+            <div className="w-28 space-y-1">
+              <div className="flex justify-between text-[9px] font-mono text-slate-400 tabular-nums">
+                <span>Track Progress</span>
+                <span className="text-emerald-300 font-bold">{trackCompletedCount}/{trackTotalLectures}</span>
+              </div>
+              <div className="sys-bar-track !h-1.5">
+                <div
+                  className="sys-bar-fill bg-gradient-to-r from-cyan-400 to-emerald-400"
+                  style={{ width: `${Math.max(6, trackProgressPct)}%` }}
+                />
+              </div>
+            </div>
+          </div>
           {/* Quick Jump: Dynamic Programming (DP) */}
           <button
             onClick={() => {
@@ -730,9 +765,9 @@ export const LectureStudioHub: React.FC = () => {
       </div>
 
       {/* Universal Subject Categories Filter & Carousel */}
-      <div className="bg-[#0a0d18] rounded-2xl border border-white/10 p-2 space-y-2">
+      <div className="sys-panel rounded-2xl p-2.5 space-y-2.5">
         {/* Category Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 custom-scrollbar text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
           <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold px-2 hidden sm:inline">
             Tracks:
           </span>
@@ -796,7 +831,7 @@ export const LectureStudioHub: React.FC = () => {
 
       {/* Subject-Specific Topic Lectures Drawer */}
       {currentAcademicSubject && isSyllabusDrawerOpen && (
-        <div className="bg-[#0b0e1a] border border-white/10 rounded-3xl p-4 shadow-xl space-y-3.5 animate-in fade-in duration-150">
+        <div className="sys-panel rounded-3xl p-4 space-y-3.5 animate-in fade-in duration-150">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[11px] font-mono font-bold uppercase tracking-wider">

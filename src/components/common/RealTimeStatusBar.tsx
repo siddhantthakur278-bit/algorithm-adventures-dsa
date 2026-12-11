@@ -74,14 +74,16 @@ export const RealTimeStatusBar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
         {/* Left: Engine Health, Ping & WebAssembly */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-bold">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <Wifi className="w-3 h-3 ml-0.5" />
+          <div className="flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-bold">
+            <div className="sys-eq text-emerald-400" aria-hidden="true">
+              <span className="eq-bar" />
+              <span className="eq-bar" />
+              <span className="eq-bar" />
+              <span className="eq-bar" />
+            </div>
+            <Wifi className="w-3 h-3" />
             <span>REAL-TIME ENGINE</span>
-            <span className="text-[10px] text-emerald-300/70 font-normal">({engineState.pingMs}ms)</span>
+            <span className="text-[10px] text-emerald-300/70 font-normal tabular-nums">({engineState.pingMs}ms)</span>
           </div>
 
           <div className="hidden md:flex items-center gap-1.5 text-slate-400 font-mono">

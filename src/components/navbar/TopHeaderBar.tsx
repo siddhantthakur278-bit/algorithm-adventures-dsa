@@ -8,7 +8,9 @@ import {
   MessagesSquare,
   Palette,
   Clock,
+  CreditCard,
 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { NotificationBell } from '../common/NotificationBell';
 import { LoFiRadioWidget } from '../common/LoFiRadioWidget';
 import { HumanAvatar } from '../common/HumanAvatar';
@@ -115,59 +117,50 @@ export const TopHeaderBar: React.FC = () => {
         <span className="hidden sm:inline">Algorithm Adventures</span>
       </div>
 
-      {/* 4. Glossy Quick Tabs Bar (Responsive: visible on desktop/laptop viewports) */}
+      {/* 4. Systematic Segmented Pill Tabs Bar with Sliding Motion Indicator */}
       <div className="hidden lg:flex items-center shrink-0">
-        <div className="tabs">
-          <button
-            onClick={() => setActiveTab('home')}
-            className={activeTab === 'home' ? 'on' : ''}
-          >
-            Home
-          </button>
-          <button
-            onClick={() => setActiveTab('problems')}
-            className={activeTab === 'problems' ? 'on' : ''}
-          >
-            Problems
-          </button>
-          <button
-            onClick={() => setActiveTab('strivers-sheet')}
-            className={activeTab === 'strivers-sheet' ? 'on' : ''}
-          >
-            A2Z Sheet
-          </button>
-          <button
-            onClick={() => setActiveTab('quest')}
-            className={activeTab === 'quest' ? 'on' : ''}
-          >
-            Sagas
-          </button>
-          <button
-            onClick={() => setActiveTab('lecture-studio')}
-            className={activeTab === 'lecture-studio' ? 'on' : ''}
-          >
-            Studio
-          </button>
-          <button
-            onClick={() => setActiveTab('duel')}
-            className={activeTab === 'duel' ? 'on' : ''}
-          >
-            Duel
-          </button>
-          <button
-            onClick={() => setActiveTab('interview')}
-            className={activeTab === 'interview' ? 'on' : ''}
-          >
-            Interview
-          </button>
-          <button
-            onClick={() => setActiveTab('leaderboard')}
-            className={activeTab === 'leaderboard' ? 'on' : ''}
-          >
-            Leaderboard
-          </button>
+        <div className="flex items-center gap-0.5 p-1 rounded-full bg-white/[0.045] border border-white/10 shadow-inner">
+          {[
+            { id: 'home', label: 'Home' },
+            { id: 'problems', label: 'Problems' },
+            { id: 'strivers-sheet', label: 'A2Z Sheet' },
+            { id: 'quest', label: 'Sagas' },
+            { id: 'lecture-studio', label: 'Studio' },
+            { id: 'duel', label: 'Duel' },
+            { id: 'interview', label: 'Interview' },
+            { id: 'leaderboard', label: 'Leaderboard' },
+          ].map((tabItem) => {
+            const isActive = activeTab === tabItem.id;
+            return (
+              <button
+                key={tabItem.id}
+                onClick={() => {
+                  sound.playPop();
+                  setActiveTab(tabItem.id);
+                }}
+                className={`relative px-3 py-1 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  isActive ? 'text-white font-bold' : 'text-slate-400 hover:text-slate-100'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="topbar-active-tab-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full shadow-md"
+                    style={{
+                      background: 'linear-gradient(135deg, var(--a2, #38BDF8), var(--a, #8B5CF6))',
+                      boxShadow: '0 4px 12px color-mix(in srgb, var(--a, #8B5CF6) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.4)',
+                    }}
+                  />
+                )}
+                <span className="relative z-10">{tabItem.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
+
+      <div className="hidden lg:block h-5 w-px bg-white/10 shrink-0" />
 
       {/* 5. Fluid Flexible Spacer - Guarantees Left and Right NEVER touch or collide */}
       <div className="sp flex-1 min-w-[12px]" />
@@ -234,15 +227,35 @@ export const TopHeaderBar: React.FC = () => {
         <span className="hidden xl:inline">Timeline</span>
       </button>
 
-      {/* 10. Shimmering XP Bar with Ambient Sweep */}
-      <div className="hidden xl:flex items-center gap-2 text-xs font-bold font-mono shrink-0">
-        <div className="xp" title={`Level ${stats.level} Progress: ${progressPercent}%`}>
-          <b style={{ width: `${progressPercent}%` }} />
+      {/* 10. Animated Shimmering XP Telemetry Bar */}
+      <div className="hidden xl:flex items-center gap-2.5 text-xs font-bold font-mono shrink-0 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10">
+        <span className="text-[10px] text-amber-300 font-extrabold">Lv.{stats.level}</span>
+        <div className="w-20 sys-bar-track" title={`Level ${stats.level} Progress: ${progressPercent}%`}>
+          <div
+            className="sys-bar-fill"
+            style={{
+              width: `${progressPercent}%`,
+              background: 'linear-gradient(90deg, var(--a2, #38BDF8), var(--a, #8B5CF6))',
+            }}
+          />
         </div>
-        <div className="stat text-white font-bold whitespace-nowrap">
+        <div className="stat text-white font-bold whitespace-nowrap tabular-nums">
           {stats.xp.toLocaleString()} XP
         </div>
       </div>
+
+      {/* Quick Upgrade / Payment Sandbox Trigger */}
+      <button
+        onClick={() => {
+          sound.playPop();
+          window.dispatchEvent(new CustomEvent('open-payment-sandbox'));
+        }}
+        className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gradient-to-r from-blue-500/15 to-violet-500/15 hover:from-blue-500/25 hover:to-violet-500/25 border border-blue-400/30 text-blue-200 text-xs font-semibold transition cursor-pointer shrink-0"
+        title="Payment Sandbox — Upgrade Plan (Razorpay / PayPal / Stripe)"
+      >
+        <CreditCard className="w-3.5 h-3.5 text-blue-400" />
+        <span className="hidden 2xl:inline">Pro Sandbox</span>
+      </button>
 
       {/* 11. Live Notification Bell */}
       <div className="shrink-0">

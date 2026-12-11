@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useCourse } from '../../context/CourseContext';
 import {
   Sparkles,
@@ -357,9 +358,13 @@ export const VerticalSidebar: React.FC = () => {
                         } ${isSidebarCollapsed ? 'justify-center px-0' : ''}`}
                         title={isSidebarCollapsed ? `${item.label} ${item.badge ? `(${item.badge})` : ''}` : undefined}
                       >
-                        {/* Active vertical accent bar */}
+                        {/* Animated active vertical accent bar */}
                         {isActive && (
-                          <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 bg-amber-400 rounded-r-full" />
+                          <motion.span
+                            layoutId="sidebar-active-indicator"
+                            transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                            className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-gradient-to-b from-amber-300 to-orange-500 rounded-r-full shadow-[0_0_10px_rgba(245,158,11,0.7)]"
+                          />
                         )}
 
                         <Icon
@@ -417,15 +422,25 @@ export const VerticalSidebar: React.FC = () => {
               showStatus={true}
             />
             {!isSidebarCollapsed && (
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 space-y-1">
                 <div className="text-xs font-bold text-white group-hover:text-amber-300 transition truncate flex items-center justify-between">
                   <span className="truncate">{myProfile.displayName}</span>
-                  <span className="text-[9px] font-mono text-amber-400 bg-amber-400/15 px-1 rounded">
+                  <span className="text-[9px] font-mono text-amber-400 bg-amber-400/15 px-1.5 py-0.2 rounded tabular-nums">
                     Lv.{stats.level}
                   </span>
                 </div>
-                <div className="text-[10px] font-mono text-slate-400 truncate">
-                  @{myProfile.handle}
+                <div className="text-[10px] font-mono text-slate-400 truncate flex items-center justify-between">
+                  <span>@{myProfile.handle}</span>
+                  <span className="text-[9px] text-cyan-300 tabular-nums">{stats.xp.toLocaleString()} XP</span>
+                </div>
+                <div className="sys-bar-track !h-1">
+                  <div
+                    className="sys-bar-fill"
+                    style={{
+                      width: `${Math.max(8, Math.min(100, Math.round(((stats.xp % 300) / 300) * 100)))}%`,
+                      background: 'linear-gradient(90deg, #38BDF8, #F59E0B)',
+                    }}
+                  />
                 </div>
               </div>
             )}
