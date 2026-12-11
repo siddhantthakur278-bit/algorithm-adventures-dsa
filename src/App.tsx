@@ -42,6 +42,7 @@ const MegaCheatSheets = React.lazy(() => import('./components/cheatsheet/MegaChe
 const ProblemLibraryHub = React.lazy(() => import('./components/problems/ProblemLibraryHub').then((m) => ({ default: m.ProblemLibraryHub })));
 const StriversA2ZSheetHub = React.lazy(() => import('./components/strivers/StriversA2ZSheetHub').then((m) => ({ default: m.StriversA2ZSheetHub })));
 const CalculusHub = React.lazy(() => import('./components/calculus/CalculusHub').then((m) => ({ default: m.CalculusHub })));
+const SubjectMasterclassHub = React.lazy(() => import('./components/subjects/SubjectMasterclassHub').then((m) => ({ default: m.SubjectMasterclassHub })));
 const HomepageDashboard = React.lazy(() => import('./components/home/HomepageDashboard').then((m) => ({ default: m.HomepageDashboard })));
 const GlobalLeaderboardHub = React.lazy(() => import('./components/leaderboard/GlobalLeaderboardHub').then((m) => ({ default: m.GlobalLeaderboardHub })));
 const CommunityChatHub = React.lazy(() => import('./components/chat/CommunityChatHub').then((m) => ({ default: m.CommunityChatHub })));
@@ -127,6 +128,16 @@ const MainContent: React.FC = () => {
       {activeSaga === 'roadmap' && (
         <main className="flex-1 pb-16">
           <MasterRoadmapHub />
+        </main>
+      )}
+
+      {(activeSaga === 'discrete-math' ||
+        activeSaga === 'dba' ||
+        activeSaga === 'system-design' ||
+        activeSaga === 'ml-ai' ||
+        activeSaga === 'crypto-blockchain') && (
+        <main className="flex-1 pb-16">
+          <SubjectMasterclassHub subjectId={activeSaga} />
         </main>
       )}
 
@@ -378,6 +389,126 @@ const FooterContent: React.FC = () => {
             <div className="flex items-center gap-4">
               <span className="text-slate-400 text-xs font-mono">
                 Core Build Track • Daily DSA • Maths to AI • Career Command Center
+              </span>
+            </div>
+          </>
+        )}
+
+        {activeSaga === 'discrete-math' && (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center -space-x-2">
+                <ProfessorAvatar size="sm" mood="wise" />
+                <NovaAvatar size="sm" mood="happy" />
+              </div>
+              <div>
+                <p className="font-bangers text-base text-[#38BDF8] tracking-wide">
+                  🔢 DISCRETE MATHEMATICS MASTERCLASS
+                </p>
+                <p className="text-xs text-slate-400">
+                  16 Lectures • Logic, Sets, Relations, Graphs, Trees &amp; Number Theory • Interactive Quizzes &amp; Python/JS Labs
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-slate-400 text-xs font-mono">
+                MATH 202 • MIT 6.042J • Neso • Abdul Bari
+              </span>
+            </div>
+          </>
+        )}
+
+        {activeSaga === 'dba' && (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center -space-x-2">
+                <ProfessorAvatar size="sm" mood="teaching" />
+                <BuggyAvatar size="sm" mood="sneaky" />
+              </div>
+              <div>
+                <p className="font-bangers text-base text-[#10B981] tracking-wide">
+                  🛡️ DBA &amp; DATABASE INTERNALS STUDIO
+                </p>
+                <p className="text-xs text-slate-400">
+                  14 Lectures • B-Trees, EXPLAIN ANALYZE, MVCC, WAL, PITR &amp; HA Failover • SQL/JS Query Sandbox
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-slate-400 text-xs font-mono">
+                CS 310 • CMU 15-445 • Hussein Nasser
+              </span>
+            </div>
+          </>
+        )}
+
+        {activeSaga === 'system-design' && (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center -space-x-2">
+                <NovaAvatar size="sm" mood="determined" />
+                <PriAvatar size="sm" mood="teaching" />
+              </div>
+              <div>
+                <p className="font-bangers text-base text-[#EC4899] tracking-wide">
+                  🏗️ SYSTEM DESIGN &amp; DISTRIBUTED HLD
+                </p>
+                <p className="text-xs text-slate-400">
+                  16 Lectures • Sharding, Consistent Hashing, Kafka, Raft &amp; Microservices • Architecture Drills &amp; Code Labs
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-slate-400 text-xs font-mono">
+                CS 401 • Gaurav Sen • ByteByteGo • MIT 6.824
+              </span>
+            </div>
+          </>
+        )}
+
+        {activeSaga === 'ml-ai' && (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center -space-x-2">
+                <ProfessorAvatar size="sm" mood="wise" />
+                <NovaAvatar size="sm" mood="curious" />
+              </div>
+              <div>
+                <p className="font-bangers text-base text-[#F472B6] tracking-wide">
+                  🤖 AI, MACHINE LEARNING &amp; TRANSFORMERS
+                </p>
+                <p className="text-xs text-slate-400">
+                  16 Lectures • Backprop, Attention, GPT, LoRA &amp; RAG Pipelines • Interactive Quizzes &amp; Tensor Labs
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-slate-400 text-xs font-mono">
+                CS 501 • Andrej Karpathy • 3B1B • StatQuest
+              </span>
+            </div>
+          </>
+        )}
+
+        {activeSaga === 'crypto-blockchain' && (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center -space-x-2">
+                <BuggyAvatar size="sm" mood="sneaky" />
+                <ProfessorAvatar size="sm" mood="wise" />
+              </div>
+              <div>
+                <p className="font-bangers text-base text-[#F59E0B] tracking-wide">
+                  ⛓️ CRYPTOGRAPHY &amp; BLOCKCHAIN ENGINEERING
+                </p>
+                <p className="text-xs text-slate-400">
+                  14 Lectures • SHA-256, Merkle Trees, ECDSA, Solidity, DeFi &amp; ZK-SNARKs • Cryptography &amp; PoW Labs
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-slate-400 text-xs font-mono">
+                CS 512 • Dan Boneh • Cyfrin Updraft • 3B1B
               </span>
             </div>
           </>

@@ -204,10 +204,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
       icon: Layers,
       badge: '16 Lectures · Quizzes & Labs',
       onSelect: () => {
-        (window as any).__adaPendingStudioTrack = 'system-design';
-        setActiveSaga('dsa');
-        setActiveTab('lecture-studio');
-        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'system-design' } }));
+        setActiveSaga('system-design');
       },
     },
     {
@@ -261,10 +258,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
       icon: Calculator,
       badge: '16 Lectures · Quizzes & Labs',
       onSelect: () => {
-        (window as any).__adaPendingStudioTrack = 'discrete-math';
-        setActiveSaga('dsa');
-        setActiveTab('lecture-studio');
-        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'discrete-math' } }));
+        setActiveSaga('discrete-math');
       },
     },
     {
@@ -274,10 +268,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
       icon: Database,
       badge: '14 Lectures · Quizzes & Labs',
       onSelect: () => {
-        (window as any).__adaPendingStudioTrack = 'dba';
-        setActiveSaga('dsa');
-        setActiveTab('lecture-studio');
-        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'dba' } }));
+        setActiveSaga('dba');
       },
     },
     {
@@ -309,10 +300,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
       icon: Sparkles,
       badge: '16 Lectures · Quizzes & Labs',
       onSelect: () => {
-        (window as any).__adaPendingStudioTrack = 'ml-ai';
-        setActiveSaga('dsa');
-        setActiveTab('lecture-studio');
-        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'ml-ai' } }));
+        setActiveSaga('ml-ai');
       },
     },
     {
@@ -322,10 +310,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
       icon: Shield,
       badge: '14 Lectures · Quizzes & Labs',
       onSelect: () => {
-        (window as any).__adaPendingStudioTrack = 'crypto-blockchain';
-        setActiveSaga('dsa');
-        setActiveTab('lecture-studio');
-        window.dispatchEvent(new CustomEvent('select-studio-track', { detail: { track: 'crypto-blockchain' } }));
+        setActiveSaga('crypto-blockchain');
       },
     },
     {

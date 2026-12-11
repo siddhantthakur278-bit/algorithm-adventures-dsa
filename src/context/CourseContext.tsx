@@ -36,7 +36,20 @@ import confetti from 'canvas-confetti';
 import { syncActiveScores, resetActiveScores } from '../utils/universalLeaderboardService';
 import { DEFAULT_SAGA_TABS, SAGA_CONFIGS } from '../utils/sagaRegistry';
 
-export type ActiveSaga = 'dsa' | 'sql' | 'prisma' | 'linear-algebra' | 'calculus' | 'web-dev' | 'python-dsa' | 'roadmap';
+export type ActiveSaga =
+  | 'dsa'
+  | 'sql'
+  | 'prisma'
+  | 'linear-algebra'
+  | 'calculus'
+  | 'discrete-math'
+  | 'dba'
+  | 'system-design'
+  | 'ml-ai'
+  | 'crypto-blockchain'
+  | 'web-dev'
+  | 'python-dsa'
+  | 'roadmap';
 export type LayoutMode = 'vertical-panel' | 'top-bar';
 
 interface CourseContextType {
@@ -176,7 +189,24 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [activeSaga, setActiveSagaState] = useState<ActiveSaga>(() => {
     try {
       const saved = localStorage.getItem('ada_active_saga');
-      if (saved && ['dsa', 'sql', 'prisma', 'linear-algebra', 'calculus', 'web-dev', 'python-dsa', 'roadmap'].includes(saved)) {
+      if (
+        saved &&
+        [
+          'dsa',
+          'sql',
+          'prisma',
+          'linear-algebra',
+          'calculus',
+          'discrete-math',
+          'dba',
+          'system-design',
+          'ml-ai',
+          'crypto-blockchain',
+          'web-dev',
+          'python-dsa',
+          'roadmap',
+        ].includes(saved)
+      ) {
         return saved as ActiveSaga;
       }
     } catch {}

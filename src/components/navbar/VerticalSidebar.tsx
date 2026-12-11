@@ -204,7 +204,7 @@ export const VerticalSidebar: React.FC = () => {
             {/* Saga Dropdown Menu */}
             {showSagaDropdown && (
               <div
-                className={`absolute z-50 mt-1 bg-[#0b0f1a] border border-slate-700/80 rounded-xl shadow-2xl p-1.5 space-y-1 ${
+                className={`absolute z-50 mt-1 bg-[#0b0f1a] border border-slate-700/80 rounded-xl shadow-2xl p-1.5 space-y-1 max-h-[65vh] overflow-y-auto custom-scrollbar ${
                   isSidebarCollapsed ? 'left-full ml-2 w-64 top-0' : 'left-0 right-0 top-full'
                 }`}
               >

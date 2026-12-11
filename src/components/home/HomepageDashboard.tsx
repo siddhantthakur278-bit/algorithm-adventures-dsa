@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { useCourse } from '../../context/CourseContext';
+import { useCourse, ActiveSaga } from '../../context/CourseContext';
 import {
   Sparkles,
   Target,
@@ -537,6 +537,16 @@ export const HomepageDashboard: React.FC = () => {
     if (trackId === 'calculus') {
       setActiveSaga('calculus');
       setActiveTab('calculus');
+      return;
+    }
+    if (
+      trackId === 'discrete-math' ||
+      trackId === 'dba' ||
+      trackId === 'system-design' ||
+      trackId === 'ml-ai' ||
+      trackId === 'crypto-blockchain'
+    ) {
+      setActiveSaga(trackId as ActiveSaga);
       return;
     }
     (window as any).__adaPendingStudioTrack = trackId;

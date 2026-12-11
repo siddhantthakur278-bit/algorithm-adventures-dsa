@@ -1,0 +1,911 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Video,
+  Brain,
+  Code2,
+  Layers,
+  CheckCircle2,
+  Circle,
+  Play,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Sparkles,
+  Terminal,
+  Lightbulb,
+  Eye,
+  Trophy,
+  BookOpen,
+  RotateCcw,
+} from 'lucide-react';
+import confetti from 'canvas-confetti';
+import { useCourse, ActiveSaga } from '../../context/CourseContext';
+import { getSubjectById } from '../../data/otherSubjectsData';
+import {
+  getQuizzesForSubject,
+  getCodingChallengesForSubject,
+  ChallengeDifficulty,
+  SubjectQuizQuestion,
+  SubjectCodingChallenge,
+} from '../../data/subjectQuizzesAndCodingData';
+import { ResilientVideoPlayer } from '../common/ResilientVideoPlayer';
+import { executeUniversalCode, CodeExecutionOutcome } from '../../utils/universalCodeRunner';
+import { SupportedLanguage } from '../../utils/languageTemplates';
+import { LanguageSelectorDropdown } from '../common/LanguageSelectorDropdown';
+import { sound } from '../../utils/soundEffects';
+
+interface SubjectMasterclassHubProps {
+  subjectId: 'discrete-math' | 'dba' | 'system-design' | 'ml-ai' | 'crypto-blockchain';
+}
+
+const STORAGE_KEY_COMPLETED_LECTURES = 'ada_coder_army_completed_lectures';
+const STORAGE_KEY_QUIZZES = 'ada_subject_quizzes_solved';
+const STORAGE_KEY_CODING = 'ada_subject_coding_solved';
+
+export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ subjectId }) => {
+  const { sagaTabs, setSagaSubTab, addXP, triggerBurst } = useCourse();
+
+  const subject = getSubjectById(subjectId)!;
+  const quizzes = useMemo(() => getQuizzesForSubject(subjectId), [subjectId]);
+  const codingChallenges = useMemo(() => getCodingChallengesForSubject(subjectId), [subjectId]);
+
+  type HubTab = 'lectures' | 'quizzes' | 'coding' | 'blueprint';
+  const activeTab = (sagaTabs[subjectId as ActiveSaga] || 'lectures') as HubTab;
+  const setActiveTab = (tab: HubTab) => setSagaSubTab(tab, subjectId as ActiveSaga);
+
+  // Completed progress persistence
+  const [completedLectures, setCompletedLectures] = useState<Set<string>>(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_COMPLETED_LECTURES) || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
+  const [solvedQuizzes, setSolvedQuizzes] = useState<Set<string>>(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_QUIZZES) || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
+  const [solvedCoding, setSolvedCoding] = useState<Set<string>>(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_CODING) || '[]'));
+    } catch {
+      return new Set();
+    }
+  });
+
+  // Lecture state
+  const [activeLectureId, setActiveLectureId] = useState<string>(subject.lectures[0]?.id || '');
+  const [lectureSearch, setLectureSearch] = useState<string>('');
+  const [lectureLang, setLectureLang] = useState<SupportedLanguage>('python');
+  const [lectureCode, setLectureCode] = useState<string>('');
+  const [lectureRunOut, setLectureRunOut] = useState<CodeExecutionOutcome | null>(null);
+  const [lectureRunning, setLectureRunning] = useState<boolean>(false);
+
+  // Quiz state
+  const [quizDifficulty, setQuizDifficulty] = useState<'All' | ChallengeDifficulty>('All');
+  const [quizSelections, setQuizSelections] = useState<Record<string, number>>({});
+  const [quizCorrectMap, setQuizCorrectMap] = useState<Record<string, boolean>>({});
+
+  // Coding lab state
+  const [selectedChallengeId, setSelectedChallengeId] = useState<string>(
+    codingChallenges[0]?.id || ''
+  );
+  const [labCode, setLabCode] = useState<string>(codingChallenges[0]?.starterCode || '');
+  const [labLang, setLabLang] = useState<SupportedLanguage>(
+    codingChallenges[0]?.language || 'python'
+  );
+  const [labRunning, setLabRunning] = useState<boolean>(false);
+  const [labOutput, setLabOutput] = useState<CodeExecutionOutcome | null>(null);
+  const [labVerdict, setLabVerdict] = useState<Record<string, { ok: boolean; msg: string }>>({});
+  const [showHint, setShowHint] = useState<boolean>(false);
+  const [showSolution, setShowSolution] = useState<boolean>(false);
+
+  // Reset per-subject selections when subjectId changes
+  useEffect(() => {
+    const firstLec = subject.lectures[0];
+    if (firstLec) {
+      setActiveLectureId(firstLec.id);
+      const lang: SupportedLanguage = firstLec.starterCodes.python
+        ? 'python'
+        : firstLec.starterCodes.sql
+        ? 'sql'
+        : 'cpp';
+      setLectureLang(lang);
+      setLectureCode(firstLec.starterCodes[lang] || '');
+      setLectureRunOut(null);
+    }
+    const firstCh = codingChallenges[0];
+    if (firstCh) {
+      setSelectedChallengeId(firstCh.id);
+      setLabCode(firstCh.starterCode);
+      setLabLang(firstCh.language);
+      setLabOutput(null);
+      setShowHint(false);
+      setShowSolution(false);
+    }
+  }, [subjectId]);
+
+  const activeLecture = useMemo(
+    () => subject.lectures.find((l) => l.id === activeLectureId) || subject.lectures[0],
+    [subject, activeLectureId]
+  );
+
+  const filteredLectures = useMemo(() => {
+    const q = lectureSearch.trim().toLowerCase();
+    if (!q) return subject.lectures;
+    return subject.lectures.filter(
+      (l) =>
+        l.title.toLowerCase().includes(q) || l.topics.some((t) => t.toLowerCase().includes(q))
+    );
+  }, [subject, lectureSearch]);
+
+  const activeLectureIndex = subject.lectures.findIndex((l) => l.id === activeLecture?.id);
+
+  const selectLecture = (lecId: string) => {
+    const target = subject.lectures.find((l) => l.id === lecId);
+    if (!target) return;
+    sound.playPop();
+    setActiveLectureId(target.id);
+    const preferred =
+      target.starterCodes[lectureLang] !== undefined
+        ? lectureLang
+        : target.starterCodes.python
+        ? 'python'
+        : target.starterCodes.sql
+        ? 'sql'
+        : 'cpp';
+    setLectureLang(preferred);
+    setLectureCode(target.starterCodes[preferred] || '');
+    setLectureRunOut(null);
+  };
+
+  const toggleLectureDone = (lecId: string) => {
+    sound.playPop();
+    setCompletedLectures((prev) => {
+      const next = new Set(prev);
+      if (next.has(lecId)) {
+        next.delete(lecId);
+      } else {
+        next.add(lecId);
+        sound.playSuccess();
+        addXP(30, `${subject.code}: Lecture Completed`);
+        triggerBurst('🎬 +30 XP!', 'Lecture marked complete!', 'star');
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY_COMPLETED_LECTURES, JSON.stringify([...next]));
+      } catch {}
+      return next;
+    });
+  };
+
+  const handleRunLectureCode = async () => {
+    setLectureRunning(true);
+    sound.playPop();
+    try {
+      const res = await executeUniversalCode(lectureLang, lectureCode);
+      setLectureRunOut(res);
+      if (res.success) sound.playSuccess();
+      else sound.playError();
+    } catch (err: any) {
+      setLectureRunOut({
+        success: false,
+        output: '',
+        error: err.message,
+        executionTimeMs: 0,
+      });
+    } finally {
+      setLectureRunning(false);
+    }
+  };
+
+  const handleAnswerQuiz = (quiz: SubjectQuizQuestion, optIndex: number) => {
+    setQuizSelections((prev) => ({ ...prev, [quiz.id]: optIndex }));
+    const ok = optIndex === quiz.correctIndex;
+    setQuizCorrectMap((prev) => ({ ...prev, [quiz.id]: ok }));
+    if (ok) {
+      sound.playSuccess();
+      if (!solvedQuizzes.has(quiz.id)) {
+        const next = new Set(solvedQuizzes);
+        next.add(quiz.id);
+        setSolvedQuizzes(next);
+        try {
+          localStorage.setItem(STORAGE_KEY_QUIZZES, JSON.stringify([...next]));
+        } catch {}
+        addXP(quiz.xp, `${subject.code} Quiz Mastery`);
+        triggerBurst(`🧠 +${quiz.xp} XP!`, `${quiz.topic} mastered!`, 'star');
+        confetti({ particleCount: 45, spread: 55, origin: { y: 0.7 } });
+      }
+    } else {
+      sound.playError();
+    }
+  };
+
+  const activeChallenge: SubjectCodingChallenge | undefined =
+    codingChallenges.find((c) => c.id === selectedChallengeId) || codingChallenges[0];
+
+  const handleSelectChallenge = (ch: SubjectCodingChallenge) => {
+    sound.playPop();
+    setSelectedChallengeId(ch.id);
+    setLabLang(ch.language);
+    setLabCode(ch.starterCode);
+    setLabOutput(null);
+    setShowHint(false);
+    setShowSolution(false);
+  };
+
+  const handleRunAndVerifyLab = async () => {
+    if (!activeChallenge) return;
+    setLabRunning(true);
+    sound.playPop();
+    try {
+      const res = await executeUniversalCode(labLang, labCode);
+      setLabOutput(res);
+      const passed =
+        res.success &&
+        (res.output || '')
+          .toLowerCase()
+          .includes(activeChallenge.expectedOutputContains.toLowerCase());
+      if (passed) {
+        sound.playSuccess();
+        setLabVerdict((prev) => ({
+          ...prev,
+          [activeChallenge.id]: {
+            ok: true,
+            msg: `All checks passed! Matched "${activeChallenge.expectedOutputContains}" in ${res.executionTimeMs}ms.`,
+          },
+        }));
+        if (!solvedCoding.has(activeChallenge.id)) {
+          const next = new Set(solvedCoding);
+          next.add(activeChallenge.id);
+          setSolvedCoding(next);
+          try {
+            localStorage.setItem(STORAGE_KEY_CODING, JSON.stringify([...next]));
+          } catch {}
+          addXP(activeChallenge.xp, `${subject.code} Lab Solved`);
+          triggerBurst(`💻 +${activeChallenge.xp} XP!`, `Solved: ${activeChallenge.title}`, 'zap');
+          confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+        }
+      } else {
+        sound.playError();
+        setLabVerdict((prev) => ({
+          ...prev,
+          [activeChallenge.id]: {
+            ok: false,
+            msg: res.success
+              ? `Expected output containing "${activeChallenge.expectedOutputContains}". Got: ${(res.output || '(empty)').slice(0, 120)}`
+              : `Execution Error: ${res.error || res.output}`,
+          },
+        }));
+      }
+    } catch (err: any) {
+      sound.playError();
+      setLabVerdict((prev) => ({
+        ...prev,
+        [activeChallenge.id]: { ok: false, msg: err.message },
+      }));
+    } finally {
+      setLabRunning(false);
+    }
+  };
+
+  const lecturesDoneCount = subject.lectures.filter((l) => completedLectures.has(l.id)).length;
+  const quizzesDoneCount = quizzes.filter((q) => solvedQuizzes.has(q.id)).length;
+  const codingDoneCount = codingChallenges.filter((c) => solvedCoding.has(c.id)).length;
+  const totalItems = subject.lectures.length + quizzes.length + codingChallenges.length;
+  const completedTotal = lecturesDoneCount + quizzesDoneCount + codingDoneCount;
+  const masteryPct = totalItems > 0 ? Math.round((completedTotal / totalItems) * 100) : 0;
+
+  const filteredQuizzes = quizzes.filter(
+    (q) => quizDifficulty === 'All' || q.difficulty === quizDifficulty
+  );
+
+  return (
+    <motion.div
+      key={subjectId}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28 }}
+      className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6"
+    >
+      {/* 1. SUBJECT HERO & ONLY-ITS-CATEGORIES TAB DECK */}
+      <div className="sys-panel rounded-3xl p-5 sm:p-7 relative overflow-hidden space-y-5">
+        <div className="sys-scanline" />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="flex items-start gap-4">
+            <div
+              className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl border border-white/15 shrink-0 shadow-lg"
+              style={{ backgroundColor: `${subject.color}22` }}
+            >
+              {subject.icon}
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-amber-300 font-mono text-[11px] font-bold border border-white/10">
+                  {subject.code}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-mono text-[11px] font-semibold border border-emerald-500/30">
+                  {subject.lectures.length} Verified Videos · {quizzes.length} Quizzes · {codingChallenges.length} Coding Labs
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                {subject.title}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+                {subject.description}
+              </p>
+            </div>
+          </div>
+
+          {/* Right Mastery Progress Card */}
+          <div className="lg:w-64 p-4 rounded-2xl bg-black/35 border border-white/10 space-y-2 shrink-0">
+            <div className="flex items-center justify-between text-xs font-mono">
+              <span className="text-slate-400">Subject Mastery</span>
+              <span className="text-amber-300 font-bold tabular-nums">{masteryPct}%</span>
+            </div>
+            <div className="sys-bar-track sys-bar-track-lg">
+              <div
+                className="sys-bar-fill"
+                style={{
+                  width: `${Math.max(4, masteryPct)}%`,
+                  background: `linear-gradient(90deg, ${subject.color}, #F59E0B)`,
+                }}
+              />
+            </div>
+            <div className="flex justify-between text-[10px] font-mono text-slate-400 tabular-nums">
+              <span>🎬 {lecturesDoneCount}/{subject.lectures.length}</span>
+              <span>🧠 {quizzesDoneCount}/{quizzes.length}</span>
+              <span>💻 {codingDoneCount}/{codingChallenges.length}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Category Tabs Bar (Synced with VerticalSidebar & TopHeaderBar) */}
+        <div className="relative z-10 flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+          {[
+            { id: 'lectures' as HubTab, label: `Video Lectures (${subject.lectures.length})`, icon: Video },
+            { id: 'quizzes' as HubTab, label: `Quizzes Arena (${quizzes.length})`, icon: Brain },
+            { id: 'coding' as HubTab, label: `Coding Labs (${codingChallenges.length})`, icon: Code2 },
+            { id: 'blueprint' as HubTab, label: `Topic Blueprint (${subject.keyTopics.length})`, icon: Layers },
+          ].map((t) => {
+            const Icon = t.icon;
+            const isOn = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => {
+                  sound.playPop();
+                  setActiveTab(t.id);
+                }}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  isOn
+                    ? 'bg-amber-400 text-slate-950 shadow-md'
+                    : 'bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 border border-white/10'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ===================================================================== */}
+      {/* TAB 1: VIDEO LECTURES, NOTES & INLINE CODE SANDBOX                     */}
+      {/* ===================================================================== */}
+      {activeTab === 'lectures' && activeLecture && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left 8 Cols: Player + Notes + Code Sandbox */}
+          <div className="lg:col-span-8 space-y-5">
+            <div className="sys-panel rounded-3xl overflow-hidden">
+              <ResilientVideoPlayer
+                videoId={activeLecture.videoId}
+                title={activeLecture.title}
+                playlistId={subject.playlistId}
+                playlistUrl={subject.playlistUrl}
+                subtitle={`${subject.code} · Lecture #${activeLecture.lectureNumber} (${activeLecture.duration})`}
+                showPlaylistToggle={true}
+              />
+
+              {/* Prev / Complete / Next Footer */}
+              <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-white/[0.02]">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-amber-300">
+                    <span>Lecture #{activeLecture.lectureNumber}</span>
+                    <span>•</span>
+                    <span>⏱️ {activeLecture.duration}</span>
+                    <span>•</span>
+                    <span>{activeLecture.difficulty}</span>
+                  </div>
+                  <h2 className="text-base font-bold text-white mt-0.5">{activeLecture.title}</h2>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() =>
+                      activeLectureIndex > 0 &&
+                      selectLecture(subject.lectures[activeLectureIndex - 1].id)
+                    }
+                    disabled={activeLectureIndex <= 0}
+                    className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-30 text-white cursor-pointer"
+                    title="Previous Lecture"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+
+                  <button
+                    onClick={() => toggleLectureDone(activeLecture.id)}
+                    className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      completedLectures.has(activeLecture.id)
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-300'
+                    }`}
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>
+                      {completedLectures.has(activeLecture.id) ? 'Completed' : 'Mark Done (+30 XP)'}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      activeLectureIndex < subject.lectures.length - 1 &&
+                      selectLecture(subject.lectures[activeLectureIndex + 1].id)
+                    }
+                    disabled={activeLectureIndex >= subject.lectures.length - 1}
+                    className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-30 text-white cursor-pointer"
+                    title="Next Lecture"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Detailed Academic Notes & Runnable Code Lab */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="sys-panel rounded-2xl p-4 space-y-3">
+                <div className="flex items-center gap-2 border-b border-white/10 pb-2">
+                  <BookOpen className="w-4 h-4 text-amber-400" />
+                  <h3 className="text-sm font-bold text-white">Academic Lecture Notes</h3>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {activeLecture.topics.map((tp, idx) => (
+                    <span
+                      key={idx}
+                      className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-cyan-300 border border-white/10"
+                    >
+                      {tp}
+                    </span>
+                  ))}
+                </div>
+                <div className="text-xs text-slate-300 leading-relaxed whitespace-pre-line font-mono bg-black/30 p-3 rounded-xl border border-white/5 max-h-64 overflow-y-auto custom-scrollbar">
+                  {activeLecture.detailedNotes}
+                </div>
+              </div>
+
+              <div className="sys-panel rounded-2xl p-4 space-y-3 flex flex-col">
+                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                  <div className="flex items-center gap-2">
+                    <Terminal className="w-4 h-4 text-emerald-400" />
+                    <h3 className="text-sm font-bold text-white">Lecture Code Sandbox</h3>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <LanguageSelectorDropdown
+                      currentLanguage={lectureLang}
+                      onSelectLanguage={(l) => {
+                        setLectureLang(l);
+                        if (activeLecture.starterCodes[l]) {
+                          setLectureCode(activeLecture.starterCodes[l]!);
+                        }
+                      }}
+                      size="sm"
+                    />
+                    <button
+                      onClick={handleRunLectureCode}
+                      disabled={lectureRunning}
+                      className="flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-50"
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      <span>{lectureRunning ? 'Running...' : 'Run'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <textarea
+                  value={lectureCode}
+                  onChange={(e) => setLectureCode(e.target.value)}
+                  spellCheck={false}
+                  className="w-full h-44 bg-[#070a14] border border-white/10 rounded-xl p-3 font-mono text-[11px] text-slate-100 focus:outline-none focus:border-amber-400 resize-none"
+                />
+
+                {lectureRunOut && (
+                  <pre
+                    className={`p-2.5 rounded-xl border font-mono text-[11px] whitespace-pre-wrap max-h-28 overflow-y-auto ${
+                      lectureRunOut.success
+                        ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
+                        : 'bg-rose-950/30 border-rose-500/30 text-rose-300'
+                    }`}
+                  >
+                    {lectureRunOut.success
+                      ? lectureRunOut.output || '(Executed cleanly)'
+                      : lectureRunOut.error || lectureRunOut.output}
+                  </pre>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right 4 Cols: Topic Syllabus Navigator */}
+          <div className="lg:col-span-4 sys-panel rounded-3xl p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <h3 className="text-sm font-extrabold text-white">
+                Course Syllabus ({subject.lectures.length})
+              </h3>
+              <span className="text-[11px] font-mono text-emerald-400 font-bold tabular-nums">
+                {lecturesDoneCount}/{subject.lectures.length} Done
+              </span>
+            </div>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+              <input
+                type="text"
+                value={lectureSearch}
+                onChange={(e) => setLectureSearch(e.target.value)}
+                placeholder="Search lecture topic..."
+                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+
+            <div className="space-y-2 max-h-[600px] overflow-y-auto custom-scrollbar pr-1">
+              {filteredLectures.map((lec) => {
+                const isSelected = lec.id === activeLecture.id;
+                const isDone = completedLectures.has(lec.id);
+                return (
+                  <button
+                    key={lec.id}
+                    onClick={() => selectLecture(lec.id)}
+                    className={`w-full text-left p-3 rounded-2xl border transition cursor-pointer flex items-start gap-2.5 ${
+                      isSelected
+                        ? 'bg-amber-400/15 border-amber-400/50 shadow-md'
+                        : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/10'
+                    }`}
+                  >
+                    <div className="mt-0.5 shrink-0">
+                      {isDone ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      ) : isSelected ? (
+                        <Play className="w-4 h-4 text-amber-400 fill-amber-400" />
+                      ) : (
+                        <Circle className="w-4 h-4 text-slate-600" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                        <span className="text-amber-300 font-bold">L{lec.lectureNumber}</span>
+                        <span>{lec.duration}</span>
+                      </div>
+                      <div className="text-xs font-bold text-white line-clamp-2 mt-0.5">
+                        {lec.title}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* TAB 2: INTERACTIVE QUIZZES ARENA                                      */}
+      {/* ===================================================================== */}
+      {activeTab === 'quizzes' && (
+        <div className="space-y-5">
+          <div className="sys-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-mono text-slate-400">Difficulty Filter:</span>
+              {(['All', 'Easy', 'Medium', 'Hard', 'Extreme'] as const).map((diff) => (
+                <button
+                  key={diff}
+                  onClick={() => {
+                    sound.playPop();
+                    setQuizDifficulty(diff);
+                  }}
+                  className={`px-3 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    quizDifficulty === diff
+                      ? 'bg-amber-400 text-slate-950'
+                      : 'bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] border border-white/10'
+                  }`}
+                >
+                  {diff}
+                </button>
+              ))}
+            </div>
+            <div className="text-xs font-mono text-emerald-300 font-bold tabular-nums">
+              Mastered {quizzesDoneCount}/{quizzes.length} Questions
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {filteredQuizzes.map((q, idx) => {
+              const selected = quizSelections[q.id];
+              const isSolved = solvedQuizzes.has(q.id);
+              const answeredOk = quizCorrectMap[q.id];
+              return (
+                <div
+                  key={q.id}
+                  className={`sys-panel rounded-2xl p-5 space-y-3 ${
+                    isSolved ? '!border-emerald-500/40' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/10 text-slate-300 font-bold">
+                        Q{idx + 1} · {q.topic}
+                      </span>
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+                        {q.difficulty} · +{q.xp} XP
+                      </span>
+                    </div>
+                    {isSolved && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                  </div>
+
+                  <h3 className="text-sm font-bold text-white leading-relaxed">{q.question}</h3>
+
+                  <div className="space-y-2">
+                    {q.options.map((opt, optIdx) => {
+                      const picked = selected === optIdx;
+                      const correctOpt = optIdx === q.correctIndex;
+                      let cls =
+                        'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 text-slate-300';
+                      if (selected !== undefined) {
+                        if (correctOpt) {
+                          cls =
+                            'bg-emerald-500/20 border-emerald-400/60 text-emerald-200 font-semibold';
+                        } else if (picked) {
+                          cls = 'bg-rose-500/20 border-rose-400/60 text-rose-200';
+                        }
+                      }
+                      return (
+                        <button
+                          key={optIdx}
+                          onClick={() => handleAnswerQuiz(q, optIdx)}
+                          className={`w-full text-left px-3 py-2 rounded-xl border text-xs flex items-center gap-2.5 transition cursor-pointer ${cls}`}
+                        >
+                          <span className="w-5 h-5 rounded bg-black/40 border border-white/10 flex items-center justify-center font-mono text-[10px] shrink-0">
+                            {String.fromCharCode(65 + optIdx)}
+                          </span>
+                          <span>{opt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selected !== undefined && (
+                    <div
+                      className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                        answeredOk || isSolved
+                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                          : 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+                      }`}
+                    >
+                      <strong className="block mb-0.5">
+                        {answeredOk ? '✅ Correct!' : '💡 Explanation:'}
+                      </strong>
+                      {q.explanation}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* TAB 3: HANDS-ON CODING LABS                                           */}
+      {/* ===================================================================== */}
+      {activeTab === 'coding' && activeChallenge && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left 4 Cols: Challenge Selector & Prompt */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="sys-panel rounded-2xl p-4 space-y-2.5">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <Trophy className="w-4 h-4 text-cyan-400" />
+                  <span>Select Coding Lab ({codingChallenges.length})</span>
+                </h3>
+                <span className="text-xs font-mono text-emerald-400 font-bold tabular-nums">
+                  {codingDoneCount}/{codingChallenges.length}
+                </span>
+              </div>
+
+              {codingChallenges.map((ch, i) => {
+                const isCurr = ch.id === activeChallenge.id;
+                const isDone = solvedCoding.has(ch.id);
+                return (
+                  <button
+                    key={ch.id}
+                    onClick={() => handleSelectChallenge(ch)}
+                    className={`w-full text-left p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+                      isCurr
+                        ? 'bg-cyan-500/15 border-cyan-400/50 text-white'
+                        : 'bg-white/[0.03] hover:bg-white/[0.06] border-white/10 text-slate-300'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-mono text-cyan-300 font-bold">
+                        Lab #{i + 1} · {ch.difficulty} · +{ch.xp} XP
+                      </div>
+                      <div className="text-xs font-bold truncate mt-0.5">{ch.title}</div>
+                    </div>
+                    {isDone && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="sys-panel rounded-2xl p-4 space-y-3">
+              <h4 className="text-sm font-bold text-white">{activeChallenge.title}</h4>
+              <p className="text-xs text-slate-300 leading-relaxed">{activeChallenge.prompt}</p>
+              <div className="text-[11px] font-mono text-slate-400 bg-black/35 px-3 py-2 rounded-xl border border-white/10">
+                Expected output check:{' '}
+                <strong className="text-emerald-300">{activeChallenge.expectedOutputContains}</strong>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => setShowHint((h) => !h)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-amber-300 border border-white/10 text-xs cursor-pointer"
+                >
+                  <Lightbulb className="w-3.5 h-3.5" />
+                  <span>{showHint ? 'Hide Hint' : 'Show Hint'}</span>
+                </button>
+                <button
+                  onClick={() => setShowSolution((s) => !s)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-cyan-300 border border-white/10 text-xs cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>{showSolution ? 'Hide Reference' : 'Reference'}</span>
+                </button>
+              </div>
+              {showHint && (
+                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+                  💡 {activeChallenge.hint}
+                </div>
+              )}
+              {showSolution && (
+                <pre className="p-2.5 rounded-xl bg-black/60 border border-white/10 text-[11px] font-mono text-emerald-300 overflow-x-auto">
+                  {activeChallenge.solutionCode}
+                </pre>
+              )}
+            </div>
+          </div>
+
+          {/* Right 8 Cols: Interactive Code Runner & Automated Grading */}
+          <div className="lg:col-span-8 sys-panel rounded-2xl p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <Code2 className="w-4 h-4 text-amber-400" />
+                <span className="text-sm font-bold text-white">Interactive Coding Sandbox</span>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 uppercase">
+                  {labLang}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    sound.playPop();
+                    setLabCode(activeChallenge.starterCode);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 border border-white/10 text-xs cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset</span>
+                </button>
+
+                <button
+                  onClick={handleRunAndVerifyLab}
+                  disabled={labRunning}
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-50 shadow-md"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>{labRunning ? 'Running Tests...' : 'Run & Verify Solution'}</span>
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              value={labCode}
+              onChange={(e) => setLabCode(e.target.value)}
+              spellCheck={false}
+              className="w-full h-80 bg-[#070a14] border border-white/10 rounded-2xl p-4 font-mono text-xs text-slate-100 focus:outline-none focus:border-amber-400 resize-y leading-relaxed"
+            />
+
+            {labVerdict[activeChallenge.id] && (
+              <div
+                className={`p-3 rounded-xl border text-xs font-semibold ${
+                  labVerdict[activeChallenge.id].ok
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                    : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                }`}
+              >
+                {labVerdict[activeChallenge.id].ok ? '✅ ' : '❌ '}
+                {labVerdict[activeChallenge.id].msg}
+              </div>
+            )}
+
+            {labOutput && (
+              <div className="space-y-1">
+                <div className="text-[11px] font-mono text-slate-400 flex justify-between">
+                  <span>Console Output</span>
+                  <span>{labOutput.executionTimeMs}ms</span>
+                </div>
+                <pre className="p-3 rounded-xl bg-black/55 border border-white/10 font-mono text-xs text-slate-200 whitespace-pre-wrap max-h-48 overflow-y-auto">
+                  {labOutput.success ? labOutput.output : labOutput.error || labOutput.output}
+                </pre>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ===================================================================== */}
+      {/* TAB 4: TOPIC BLUEPRINT & PROGRESS MATRIX                              */}
+      {/* ===================================================================== */}
+      {activeTab === 'blueprint' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {subject.keyTopics.map((topicTitle, idx) => {
+            const matchingLec = subject.lectures[idx] || subject.lectures[idx % subject.lectures.length];
+            const isLecDone = matchingLec ? completedLectures.has(matchingLec.id) : false;
+            return (
+              <div
+                key={idx}
+                onClick={() => {
+                  if (matchingLec) {
+                    selectLecture(matchingLec.id);
+                    setActiveTab('lectures');
+                  }
+                }}
+                className={`sys-panel sys-panel-interactive p-4 rounded-2xl cursor-pointer space-y-2.5 ${
+                  isLecDone ? '!border-emerald-500/40' : ''
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs font-mono">
+                  <span className="px-2 py-0.5 rounded bg-white/10 text-amber-300 font-bold">
+                    Module #{idx + 1}
+                  </span>
+                  {isLecDone ? (
+                    <span className="text-emerald-400 font-bold flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Mastered
+                    </span>
+                  ) : (
+                    <span className="text-slate-400">Open Lecture →</span>
+                  )}
+                </div>
+                <h4 className="text-sm font-bold text-white leading-snug">{topicTitle}</h4>
+                <div className="sys-bar-track">
+                  <div
+                    className="sys-bar-fill"
+                    style={{
+                      width: isLecDone ? '100%' : '15%',
+                      background: isLecDone
+                        ? 'linear-gradient(90deg, #10B981, #34D399)'
+                        : `linear-gradient(90deg, ${subject.color}, #F59E0B)`,
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </motion.div>
+  );
+};
