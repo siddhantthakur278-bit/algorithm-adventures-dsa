@@ -49,7 +49,8 @@ export type ActiveSaga =
   | 'crypto-blockchain'
   | 'web-dev'
   | 'python-dsa'
-  | 'roadmap';
+  | 'roadmap'
+  | 'agent-os';
 export type LayoutMode = 'vertical-panel' | 'top-bar';
 
 interface CourseContextType {
@@ -205,6 +206,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           'web-dev',
           'python-dsa',
           'roadmap',
+          'agent-os',
         ].includes(saved)
       ) {
         return saved as ActiveSaga;

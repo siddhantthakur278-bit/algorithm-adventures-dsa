@@ -93,6 +93,7 @@ export const DEFAULT_SAGA_TABS: Record<ActiveSaga, string> = {
   'web-dev': 'chapters',
   'python-dsa': 'chapters',
   roadmap: 'phases',
+  'agent-os': 'overview',
 };
 
 export const SAGA_CONFIGS: Record<ActiveSaga, SagaConfig> = {
@@ -540,6 +541,35 @@ export const SAGA_CONFIGS: Record<ActiveSaga, SagaConfig> = {
       },
     ],
   },
+
+  'agent-os': {
+    id: 'agent-os',
+    selectorLabel: '100-Agent Productivity OS',
+    selectorBadge: '20 Pods · 100 Agents',
+    brandTitle: 'Autonomous 100-Agent Productivity OS',
+    brandShortTitle: 'Agent OS (100)',
+    brandBadge: 'AI SYS OS',
+    subtitle: '20 Domain Pods × 5 Agents · Hybrid Compute · Meet Opus Voice · HITL Guard',
+    emoji: '🤖',
+    icon: Bot,
+    colorClass: 'text-cyan-400',
+    bgClass: 'bg-cyan-400/10',
+    accentPrimary: '#06B6D4',
+    accentSecondary: '#10B981',
+    defaultTab: 'overview',
+    navGroups: [
+      {
+        label: 'Multi-Agent OS Control Plane',
+        items: [
+          { id: 'overview', label: 'Command Topology & Live Telemetry', shortLabel: 'Topology', icon: Activity, badge: 'Tier 1–5', highlight: true },
+          { id: 'pods', label: '20 Domain Pods (100 Agents)', shortLabel: '20 Pods', icon: Network, badge: 'Fan-Out', highlight: true },
+          { id: 'voice', label: 'Google Meet Voice & Schedule', shortLabel: 'Voice Meet', icon: Sparkles, badge: '<300ms', highlight: true },
+          { id: 'events', label: 'Event Bus, Conflicts & HITL', shortLabel: 'Events/HITL', icon: Zap, badge: '7 Events', highlight: true },
+          { id: 'blueprints', label: 'Notion Schemas, Cost & Roadmap', shortLabel: 'Blueprints', icon: Layers, badge: '14 Specs' },
+        ],
+      },
+    ],
+  },
 };
 
 export const ALL_SAGA_LIST: SagaConfig[] = [
@@ -556,6 +586,7 @@ export const ALL_SAGA_LIST: SagaConfig[] = [
   SAGA_CONFIGS['web-dev'],
   SAGA_CONFIGS['python-dsa'],
   SAGA_CONFIGS.roadmap,
+  SAGA_CONFIGS['agent-os'],
 ];
 
 export function getSagaQuickTabs(saga: ActiveSaga): SagaNavItem[] {

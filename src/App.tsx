@@ -43,6 +43,7 @@ const ProblemLibraryHub = React.lazy(() => import('./components/problems/Problem
 const StriversA2ZSheetHub = React.lazy(() => import('./components/strivers/StriversA2ZSheetHub').then((m) => ({ default: m.StriversA2ZSheetHub })));
 const CalculusHub = React.lazy(() => import('./components/calculus/CalculusHub').then((m) => ({ default: m.CalculusHub })));
 const SubjectMasterclassHub = React.lazy(() => import('./components/subjects/SubjectMasterclassHub').then((m) => ({ default: m.SubjectMasterclassHub })));
+const AgentOSHub = React.lazy(() => import('./components/agentos/AgentOSHub').then((m) => ({ default: m.AgentOSHub })));
 const HomepageDashboard = React.lazy(() => import('./components/home/HomepageDashboard').then((m) => ({ default: m.HomepageDashboard })));
 const GlobalLeaderboardHub = React.lazy(() => import('./components/leaderboard/GlobalLeaderboardHub').then((m) => ({ default: m.GlobalLeaderboardHub })));
 const CommunityChatHub = React.lazy(() => import('./components/chat/CommunityChatHub').then((m) => ({ default: m.CommunityChatHub })));
@@ -138,6 +139,12 @@ const MainContent: React.FC = () => {
         activeSaga === 'crypto-blockchain') && (
         <main className="flex-1 pb-16">
           <SubjectMasterclassHub subjectId={activeSaga} />
+        </main>
+      )}
+
+      {activeSaga === 'agent-os' && (
+        <main className="flex-1 pb-16">
+          <AgentOSHub />
         </main>
       )}
 
@@ -509,6 +516,30 @@ const FooterContent: React.FC = () => {
             <div className="flex items-center gap-4">
               <span className="text-slate-400 text-xs font-mono">
                 CS 512 • Dan Boneh • Cyfrin Updraft • 3B1B
+              </span>
+            </div>
+          </>
+        )}
+
+        {activeSaga === 'agent-os' && (
+          <>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center -space-x-2">
+                <ProfessorAvatar size="sm" mood="wise" />
+                <NovaAvatar size="sm" mood="determined" />
+              </div>
+              <div>
+                <p className="font-bangers text-base text-[#06B6D4] tracking-wide">
+                  🤖 100-AGENT HIERARCHICAL PRODUCTIVITY OS
+                </p>
+                <p className="text-xs text-slate-400">
+                  20 Domain Pods × 5 Agents • Hybrid Tier A/B/C Routing • Meet Opus Audio &amp; HITL Queue
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <span className="text-slate-400 text-xs font-mono">
+                SHA-256 Delta Gate • Redis Circuit Breaker • Notion CRM
               </span>
             </div>
           </>

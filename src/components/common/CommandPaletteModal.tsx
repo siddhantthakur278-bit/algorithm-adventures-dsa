@@ -314,6 +314,16 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({ isOpen
       },
     },
     {
+      id: 'tab-agent-os',
+      title: '100-Agent Hierarchical Productivity OS (20 Pods × 5 Agents, Meet Voice & HITL)',
+      category: 'Navigation',
+      icon: Sparkles,
+      badge: '20 Pods · 100 Agents',
+      onSelect: () => {
+        setActiveSaga('agent-os');
+      },
+    },
+    {
       id: 'tab-leaderboard',
       title: 'Global Algorithm Leaderboard & World Ranks',
       category: 'Navigation',
