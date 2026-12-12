@@ -3,6 +3,10 @@
 // AI & Machine Learning, Cryptography & Blockchain, plus Core CS (OS, DBMS, CN, DP, Auth)
 
 import { SupportedLanguage } from '../utils/languageTemplates';
+import {
+  EXPANDED_SUBJECT_QUIZZES,
+  EXPANDED_CODING_CHALLENGES,
+} from './expandedCodingAndQuizzesData';
 
 export type ChallengeDifficulty = 'Easy' | 'Medium' | 'Hard' | 'Extreme';
 
@@ -1257,9 +1261,13 @@ print(f"Swapped 10 ETH -> {out} USDC | New Reserves: {pool.eth} ETH, {pool.usdc:
 ];
 
 export function getQuizzesForSubject(subjectId: string): SubjectQuizQuestion[] {
-  return SUBJECT_QUIZZES.filter((q) => q.subjectId === subjectId);
+  return [...SUBJECT_QUIZZES, ...EXPANDED_SUBJECT_QUIZZES].filter(
+    (q) => q.subjectId === subjectId
+  );
 }
 
 export function getCodingChallengesForSubject(subjectId: string): SubjectCodingChallenge[] {
-  return SUBJECT_CODING_CHALLENGES.filter((c) => c.subjectId === subjectId);
+  return [...SUBJECT_CODING_CHALLENGES, ...EXPANDED_CODING_CHALLENGES].filter(
+    (c) => c.subjectId === subjectId
+  );
 }

@@ -900,11 +900,24 @@ export const LectureStudioHub: React.FC = () => {
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-400">
+                  <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-400 flex-wrap">
                     <span className="px-1.5 py-0.2 rounded bg-white/[0.06] border border-white/10">
                       {lec.difficulty}
                     </span>
-                    <span className="truncate">{lec.topics.slice(0, 2).join(' • ')}</span>
+                    {lec.topics.slice(0, 2).map((tp, tIdx) => (
+                      <button
+                        key={tIdx}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSearchQuery(tp);
+                        }}
+                        className="truncate max-w-[110px] px-1.5 py-0.2 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20 hover:bg-sky-500/25 cursor-pointer"
+                        title={`Filter subtopic: ${tp}`}
+                      >
+                        #{tp}
+                      </button>
+                    ))}
                   </div>
                 </div>
               );
@@ -1015,11 +1028,24 @@ export const LectureStudioHub: React.FC = () => {
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-400">
+                  <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-400 flex-wrap">
                     <span className="px-1.5 py-0.2 rounded bg-white/[0.06] border border-white/10">
                       {lec.difficulty}
                     </span>
-                    <span className="truncate">{lec.topics.slice(0, 2).join(' • ')}</span>
+                    {lec.topics.slice(0, 2).map((tp, tIdx) => (
+                      <button
+                        key={tIdx}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSearchQuery(tp);
+                        }}
+                        className="truncate max-w-[110px] px-1.5 py-0.2 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20 hover:bg-sky-500/25 cursor-pointer"
+                        title={`Filter subtopic: ${tp}`}
+                      >
+                        #{tp}
+                      </button>
+                    ))}
                   </div>
                 </div>
               );

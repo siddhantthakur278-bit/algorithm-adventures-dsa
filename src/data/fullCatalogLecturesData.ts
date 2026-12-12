@@ -9926,6 +9926,16 @@ export const FULL_CATALOG_BY_SUBJECT: Record<string, CatalogVideoSeed[]> = {
   ]
 };
 
+const NOISY_TOPIC_TOKENS = new Set(['lec', 'lecture', 'part', 'hindi', 'gate', 'net', 'ugc', 'ugc net', 'english']);
+
+function cleanSubtopics(topics: string[], title: string): string[] {
+  const cleaned = topics
+    .map((t) => t.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim())
+    .filter((t) => t.length >= 4 && !NOISY_TOPIC_TOKENS.has(t.toLowerCase()) && !/^l-?\d+(\.\d+)?$/i.test(t));
+  if (cleaned.length > 0) return cleaned.slice(0, 5);
+  return [title.replace(/[\u{1F300}-\u{1FAFF}]/gu, '').slice(0, 64)];
+}
+
 export function mergeFullCatalogIntoSubjects<T extends {
   id: string;
   title: string;
@@ -9955,8 +9965,9 @@ export function mergeFullCatalogIntoSubjects<T extends {
     for (const seed of seeds) {
       if (existingIds.has(seed.videoId)) continue;
       existingIds.add(seed.videoId);
-      for (const tp of seed.topics) {
-        if (existingTopics.size < 45) existingTopics.add(tp);
+      const subtopics = cleanSubtopics(seed.topics, seed.title);
+      for (const tp of subtopics) {
+        if (existingTopics.size < 60) existingTopics.add(tp);
       }
       const diff: 'Beginner' | 'Intermediate' | 'Advanced' =
         nextNum <= Math.ceil(seeds.length * 0.35)
@@ -9964,6 +9975,8 @@ export function mergeFullCatalogIntoSubjects<T extends {
           : nextNum <= Math.ceil(seeds.length * 0.72)
           ? 'Intermediate'
           : 'Advanced';
+      const safeTitle = seed.title.replace(/`/g, '');
+      const safeAuthor = seed.author.replace(/`/g, '');
       extraLectures.push({
         id: `${subj.id}-full-${nextNum}`,
         lectureNumber: nextNum,
@@ -9972,12 +9985,18 @@ export function mergeFullCatalogIntoSubjects<T extends {
         title: `L${nextNum}: ${seed.title}`,
         duration: 'Full Lecture',
         videoId: seed.videoId,
-        topics: seed.topics,
+        topics: subtopics,
         difficulty: diff,
         starterCodes: {
-          python: `# ${subj.title} — Lecture ${nextNum}\n# Topic: ${seed.title.replace(/`/g, '')}\n# Instructor: ${seed.author.replace(/`/g, '')}\nprint('Studying ${subj.id} lecture #${nextNum}:', ${JSON.stringify(seed.title)})`,
+          python: `# ${subj.title} — Lecture ${nextNum}\n# Topic: ${safeTitle}\n# Subtopics: ${subtopics.join(', ')}\n\ndef summarize_topic():\n    subtopics = ${JSON.stringify(subtopics)}\n    for idx, sub in enumerate(subtopics, 1):\n        print(f"Module ${nextNum}.{idx}: {sub}")\n\nsummarize_topic()`,
+          javascript: `// ${subj.title} — Lecture ${nextNum}: ${safeTitle}\nconst subtopics = ${JSON.stringify(subtopics)};\nsubtopics.forEach((s, i) => console.log(\`Module ${nextNum}.\${i + 1}: \${s}\`));`,
+          ...(subj.id === 'dbms' || subj.id === 'dba'
+            ? {
+                sql: `-- ${subj.title}: ${safeTitle}\nSELECT emp_name, dept_id, salary\nFROM employees\nORDER BY salary DESC\nLIMIT 5;`,
+              }
+            : {}),
         },
-        detailedNotes: `### ${seed.title}\n- **Instructor / Channel:** ${seed.author}\n- **Subtopics Covered:** ${seed.topics.join(' • ')}\n- Complete verified playlist lecture covering core theory, worked examples, and exam/interview derivations.`,
+        detailedNotes: `### ${seed.title}\n- **Instructor / Series:** ${safeAuthor} (${subj.title})\n- **Difficulty Level:** ${diff}\n- **Detailed Subtopics:**\n${subtopics.map((st, idx) => `  ${idx + 1}. ${st}`).join('\n')}\n\n#### Study & Practice Guide:\nWatch the complete lecture carefully, then run or modify the starter code in the Multi-Language Coding Interpreter or solve the corresponding Coding Lab challenge.`,
       });
       nextNum++;
     }

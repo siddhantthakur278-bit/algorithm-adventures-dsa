@@ -136,7 +136,7 @@ export const DebuggerSidePanel: React.FC<DebuggerSidePanelProps> = ({
 
     try {
       const outcome = await executeUniversalCode(currentLanguage, code, {
-        testCases: stdinInput ? [{ input: stdinInput, expectedOutput: '' }] : undefined,
+        stdin: stdinInput || undefined,
       });
 
       setExecutionResult(outcome);

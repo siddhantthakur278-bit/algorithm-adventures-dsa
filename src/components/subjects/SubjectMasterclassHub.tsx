@@ -30,9 +30,9 @@ import {
   SubjectCodingChallenge,
 } from '../../data/subjectQuizzesAndCodingData';
 import { ResilientVideoPlayer } from '../common/ResilientVideoPlayer';
+import { SubjectCodeInterpreter } from '../common/SubjectCodeInterpreter';
 import { executeUniversalCode, CodeExecutionOutcome } from '../../utils/universalCodeRunner';
 import { SupportedLanguage } from '../../utils/languageTemplates';
-import { LanguageSelectorDropdown } from '../common/LanguageSelectorDropdown';
 import { sound } from '../../utils/soundEffects';
 
 interface SubjectMasterclassHubProps {
@@ -80,6 +80,7 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
   // Lecture state
   const [activeLectureId, setActiveLectureId] = useState<string>(subject.lectures[0]?.id || '');
   const [lectureSearch, setLectureSearch] = useState<string>('');
+  const [lectureDifficulty, setLectureDifficulty] = useState<'All' | 'Beginner' | 'Intermediate' | 'Advanced'>('All');
   const [lectureLang, setLectureLang] = useState<SupportedLanguage>('python');
   const [lectureCode, setLectureCode] = useState<string>('');
   const [lectureRunOut, setLectureRunOut] = useState<CodeExecutionOutcome | null>(null);
@@ -91,6 +92,7 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
   const [quizCorrectMap, setQuizCorrectMap] = useState<Record<string, boolean>>({});
 
   // Coding lab state
+  const [codingDifficulty, setCodingDifficulty] = useState<'All' | ChallengeDifficulty>('All');
   const [selectedChallengeId, setSelectedChallengeId] = useState<string>(
     codingChallenges[0]?.id || ''
   );
@@ -136,12 +138,15 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
 
   const filteredLectures = useMemo(() => {
     const q = lectureSearch.trim().toLowerCase();
-    if (!q) return subject.lectures;
-    return subject.lectures.filter(
-      (l) =>
-        l.title.toLowerCase().includes(q) || l.topics.some((t) => t.toLowerCase().includes(q))
-    );
-  }, [subject, lectureSearch]);
+    return subject.lectures.filter((l) => {
+      const diffOk = lectureDifficulty === 'All' || l.difficulty === lectureDifficulty;
+      const queryOk =
+        !q ||
+        l.title.toLowerCase().includes(q) ||
+        l.topics.some((t) => t.toLowerCase().includes(q));
+      return diffOk && queryOk;
+    });
+  }, [subject, lectureSearch, lectureDifficulty]);
 
   const activeLectureIndex = subject.lectures.findIndex((l) => l.id === activeLecture?.id);
 
@@ -182,11 +187,11 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
     });
   };
 
-  const handleRunLectureCode = async () => {
+  const handleRunLectureCode = async (stdin?: string) => {
     setLectureRunning(true);
     sound.playPop();
     try {
-      const res = await executeUniversalCode(lectureLang, lectureCode);
+      const res = await executeUniversalCode(lectureLang, lectureCode, { stdin });
       setLectureRunOut(res);
       if (res.success) sound.playSuccess();
       else sound.playError();
@@ -237,12 +242,12 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
     setShowSolution(false);
   };
 
-  const handleRunAndVerifyLab = async () => {
+  const handleRunAndVerifyLab = async (stdin?: string) => {
     if (!activeChallenge) return;
     setLabRunning(true);
     sound.playPop();
     try {
-      const res = await executeUniversalCode(labLang, labCode);
+      const res = await executeUniversalCode(labLang, labCode, { stdin });
       setLabOutput(res);
       const passed =
         res.success &&
@@ -475,68 +480,51 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {activeLecture.topics.map((tp, idx) => (
-                    <span
+                    <button
                       key={idx}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-cyan-300 border border-white/10"
+                      type="button"
+                      onClick={() => {
+                        sound.playPop();
+                        setLectureSearch(tp);
+                      }}
+                      title={`Filter syllabus by subtopic: ${tp}`}
+                      className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.06] hover:bg-amber-400/20 text-cyan-300 hover:text-amber-200 border border-white/10 hover:border-amber-400/40 cursor-pointer transition"
                     >
-                      {tp}
-                    </span>
+                      #{tp}
+                    </button>
                   ))}
                 </div>
-                <div className="text-xs text-slate-300 leading-relaxed whitespace-pre-line font-mono bg-black/30 p-3 rounded-xl border border-white/5 max-h-64 overflow-y-auto custom-scrollbar">
+                <div className="text-xs text-slate-300 leading-relaxed whitespace-pre-line font-mono bg-black/30 p-3 rounded-xl border border-white/5 max-h-72 overflow-y-auto custom-scrollbar">
                   {activeLecture.detailedNotes}
                 </div>
               </div>
 
-              <div className="sys-panel rounded-2xl p-4 space-y-3 flex flex-col">
-                <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-                  <div className="flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-emerald-400" />
-                    <h3 className="text-sm font-bold text-white">Lecture Code Sandbox</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <LanguageSelectorDropdown
-                      currentLanguage={lectureLang}
-                      onSelectLanguage={(l) => {
-                        setLectureLang(l);
-                        if (activeLecture.starterCodes[l]) {
-                          setLectureCode(activeLecture.starterCodes[l]!);
-                        }
-                      }}
-                      size="sm"
-                    />
-                    <button
-                      onClick={handleRunLectureCode}
-                      disabled={lectureRunning}
-                      className="flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-50"
-                    >
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>{lectureRunning ? 'Running...' : 'Run'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                <textarea
-                  value={lectureCode}
-                  onChange={(e) => setLectureCode(e.target.value)}
-                  spellCheck={false}
-                  className="w-full h-44 bg-[#070a14] border border-white/10 rounded-xl p-3 font-mono text-[11px] text-slate-100 focus:outline-none focus:border-amber-400 resize-none"
-                />
-
-                {lectureRunOut && (
-                  <pre
-                    className={`p-2.5 rounded-xl border font-mono text-[11px] whitespace-pre-wrap max-h-28 overflow-y-auto ${
-                      lectureRunOut.success
-                        ? 'bg-emerald-950/30 border-emerald-500/30 text-emerald-300'
-                        : 'bg-rose-950/30 border-rose-500/30 text-rose-300'
-                    }`}
-                  >
-                    {lectureRunOut.success
-                      ? lectureRunOut.output || '(Executed cleanly)'
-                      : lectureRunOut.error || lectureRunOut.output}
-                  </pre>
-                )}
-              </div>
+              <SubjectCodeInterpreter
+                title="Lecture Coding Interpreter"
+                language={lectureLang}
+                onLanguageChange={(l) => {
+                  setLectureLang(l);
+                  if (activeLecture.starterCodes[l]) {
+                    setLectureCode(activeLecture.starterCodes[l]!);
+                  }
+                }}
+                code={lectureCode}
+                onCodeChange={setLectureCode}
+                onRun={handleRunLectureCode}
+                onReset={() => {
+                  sound.playPop();
+                  setLectureCode(
+                    activeLecture.starterCodes[lectureLang] ||
+                      activeLecture.starterCodes.python ||
+                      `# ${activeLecture.title}\n`
+                  );
+                  setLectureRunOut(null);
+                }}
+                isRunning={lectureRunning}
+                output={lectureRunOut}
+                runButtonLabel="Run"
+                heightClass="h-52"
+              />
             </div>
           </div>
 
@@ -551,15 +539,44 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
               </span>
             </div>
 
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
-              <input
-                type="text"
-                value={lectureSearch}
-                onChange={(e) => setLectureSearch(e.target.value)}
-                placeholder="Search lecture topic..."
-                className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
-              />
+            <div className="relative flex gap-2">
+              <div className="relative flex-1">
+                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={lectureSearch}
+                  onChange={(e) => setLectureSearch(e.target.value)}
+                  placeholder="Search topic or subtopic..."
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              {lectureSearch && (
+                <button
+                  onClick={() => setLectureSearch('')}
+                  className="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[11px] text-slate-300 border border-white/10 cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(['All', 'Beginner', 'Intermediate', 'Advanced'] as const).map((lvl) => (
+                <button
+                  key={lvl}
+                  onClick={() => {
+                    sound.playPop();
+                    setLectureDifficulty(lvl);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border transition cursor-pointer ${
+                    lectureDifficulty === lvl
+                      ? 'bg-amber-400 text-slate-950 border-amber-300'
+                      : 'bg-white/[0.03] text-slate-400 border-white/10 hover:text-white'
+                  }`}
+                >
+                  {lvl}
+                </button>
+              ))}
             </div>
 
             <div className="space-y-2 max-h-[600px] overflow-y-auto custom-scrollbar pr-1">
@@ -726,7 +743,29 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
                 </span>
               </div>
 
-              {codingChallenges.map((ch, i) => {
+              <div className="flex flex-wrap gap-1.5 pb-1">
+                {(['All', 'Easy', 'Medium', 'Hard', 'Extreme'] as const).map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => {
+                      sound.playPop();
+                      setCodingDifficulty(d);
+                    }}
+                    className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold border cursor-pointer transition ${
+                      codingDifficulty === d
+                        ? 'bg-cyan-400 text-slate-950 border-cyan-300'
+                        : 'bg-white/[0.04] text-slate-400 border-white/10 hover:text-white'
+                    }`}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+
+              {(codingDifficulty === 'All'
+                ? codingChallenges
+                : codingChallenges.filter((c) => c.difficulty === codingDifficulty)
+              ).map((ch, i) => {
                 const isCurr = ch.id === activeChallenge.id;
                 const isDone = solvedCoding.has(ch.id);
                 return (
@@ -741,7 +780,7 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
                   >
                     <div className="min-w-0">
                       <div className="text-[10px] font-mono text-cyan-300 font-bold">
-                        Lab #{i + 1} · {ch.difficulty} · +{ch.xp} XP
+                        Q{i + 1} · {ch.difficulty} · +{ch.xp} XP
                       </div>
                       <div className="text-xs font-bold truncate mt-0.5">{ch.title}</div>
                     </div>
@@ -787,71 +826,26 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
             </div>
           </div>
 
-          {/* Right 8 Cols: Interactive Code Runner & Automated Grading */}
-          <div className="lg:col-span-8 sys-panel rounded-2xl p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-              <div className="flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-amber-400" />
-                <span className="text-sm font-bold text-white">Interactive Coding Sandbox</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 uppercase">
-                  {labLang}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    sound.playPop();
-                    setLabCode(activeChallenge.starterCode);
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-300 border border-white/10 text-xs cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Reset</span>
-                </button>
-
-                <button
-                  onClick={handleRunAndVerifyLab}
-                  disabled={labRunning}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-50 shadow-md"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>{labRunning ? 'Running Tests...' : 'Run & Verify Solution'}</span>
-                </button>
-              </div>
-            </div>
-
-            <textarea
-              value={labCode}
-              onChange={(e) => setLabCode(e.target.value)}
-              spellCheck={false}
-              className="w-full h-80 bg-[#070a14] border border-white/10 rounded-2xl p-4 font-mono text-xs text-slate-100 focus:outline-none focus:border-amber-400 resize-y leading-relaxed"
+          {/* Right 8 Cols: Interactive Coding Interpreter & Automated Grading */}
+          <div className="lg:col-span-8">
+            <SubjectCodeInterpreter
+              title={`Coding Interpreter · ${activeChallenge.title}`}
+              language={labLang}
+              onLanguageChange={setLabLang}
+              code={labCode}
+              onCodeChange={setLabCode}
+              onRun={handleRunAndVerifyLab}
+              onReset={() => {
+                sound.playPop();
+                setLabCode(activeChallenge.starterCode);
+                setLabOutput(null);
+              }}
+              isRunning={labRunning}
+              output={labOutput}
+              verdict={labVerdict[activeChallenge.id] || null}
+              runButtonLabel="Run & Verify Solution"
+              heightClass="h-80"
             />
-
-            {labVerdict[activeChallenge.id] && (
-              <div
-                className={`p-3 rounded-xl border text-xs font-semibold ${
-                  labVerdict[activeChallenge.id].ok
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                    : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
-                }`}
-              >
-                {labVerdict[activeChallenge.id].ok ? '✅ ' : '❌ '}
-                {labVerdict[activeChallenge.id].msg}
-              </div>
-            )}
-
-            {labOutput && (
-              <div className="space-y-1">
-                <div className="text-[11px] font-mono text-slate-400 flex justify-between">
-                  <span>Console Output</span>
-                  <span>{labOutput.executionTimeMs}ms</span>
-                </div>
-                <pre className="p-3 rounded-xl bg-black/55 border border-white/10 font-mono text-xs text-slate-200 whitespace-pre-wrap max-h-48 overflow-y-auto">
-                  {labOutput.success ? labOutput.output : labOutput.error || labOutput.output}
-                </pre>
-              </div>
-            )}
           </div>
         </div>
       )}

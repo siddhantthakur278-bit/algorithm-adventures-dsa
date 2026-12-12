@@ -43,7 +43,7 @@ function stripTypeScript(tsCode: string): string {
 /**
  * Executes JavaScript / TypeScript code safely capturing console.log output.
  */
-function executeJavaScript(code: string): CodeExecutionOutcome {
+function executeJavaScript(code: string, stdin?: string): CodeExecutionOutcome {
   const startTime = performance.now();
   const logs: string[] = [];
 
@@ -53,6 +53,9 @@ function executeJavaScript(code: string): CodeExecutionOutcome {
 
   try {
     const cleanCode = stripTypeScript(code);
+    const stdinLines = (stdin || '').split(/\r?\n/);
+    let stdinIdx = 0;
+    const readline = () => (stdinIdx < stdinLines.length ? stdinLines[stdinIdx++] : '');
 
     const mockConsole = {
       log: (...args: any[]) => {
@@ -66,8 +69,8 @@ function executeJavaScript(code: string): CodeExecutionOutcome {
       },
     };
 
-    const runner = new Function('console', cleanCode);
-    const returnValue = runner(mockConsole);
+    const runner = new Function('console', 'readline', 'prompt', cleanCode);
+    const returnValue = runner(mockConsole, readline, readline);
 
     const execTime = Math.round(performance.now() - startTime);
 
@@ -312,6 +315,7 @@ export async function executeUniversalCode(
   language: SupportedLanguage,
   code: string,
   options?: {
+    stdin?: string;
     expectedKeywords?: string[];
     expectedOutputSubstring?: string;
     testCases?: { input: string; expectedOutput: string }[];
@@ -357,7 +361,11 @@ export async function executeUniversalCode(
         })),
       };
     } else {
-      const outText = await runPythonCode(code);
+      const codeWithStdin =
+        options?.stdin && options.stdin.trim().length > 0
+          ? `import sys as __sys, io as __io\n__sys.stdin = __io.StringIO(${JSON.stringify(options.stdin)})\n${code}`
+          : code;
+      const outText = await runPythonCode(codeWithStdin);
       const elapsed = Math.round(performance.now() - startTime);
       const isErr = outText.startsWith('Traceback') || outText.includes('Error:');
 
@@ -382,7 +390,7 @@ export async function executeUniversalCode(
       return executeJavaScriptTests(code, options.testCases);
     }
 
-    const jsRes = executeJavaScript(code);
+    const jsRes = executeJavaScript(code, options?.stdin);
     let testPassed = jsRes.success;
 
     if (options?.expectedKeywords && options.expectedKeywords.length > 0) {
@@ -408,7 +416,7 @@ export async function executeUniversalCode(
   // 3. Compiled Languages via Wandbox: C++, Java, C, Rust, Go
   const langConfig = LANGUAGE_REGISTRY[language];
   if (langConfig && langConfig.runnerType === 'wandbox' && langConfig.wandboxCompiler) {
-    const firstStdin = options?.testCases?.[0]?.input || '';
+    const firstStdin = options?.stdin || options?.testCases?.[0]?.input || '';
     const outcome = await executeWandboxCode(langConfig.wandboxCompiler, code, firstStdin);
 
     if (options?.expectedOutputSubstring && outcome.output) {
