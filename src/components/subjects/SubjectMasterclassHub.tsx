@@ -579,6 +579,30 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
               ))}
             </div>
 
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              {subject.keyTopics.slice(0, 12).map((kt, idx) => {
+                const shortKw = kt.split(/[(:]/)[0].trim();
+                const isActiveSub = lectureSearch.toLowerCase() === shortKw.toLowerCase();
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      sound.playPop();
+                      setLectureSearch(isActiveSub ? '' : shortKw);
+                    }}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-mono whitespace-nowrap border cursor-pointer transition ${
+                      isActiveSub
+                        ? 'bg-cyan-400 text-slate-950 border-cyan-300 font-bold'
+                        : 'bg-white/[0.03] text-cyan-300/90 border-white/10 hover:bg-cyan-500/15'
+                    }`}
+                  >
+                    #{shortKw}
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="space-y-2 max-h-[600px] overflow-y-auto custom-scrollbar pr-1">
               {filteredLectures.map((lec) => {
                 const isSelected = lec.id === activeLecture.id;

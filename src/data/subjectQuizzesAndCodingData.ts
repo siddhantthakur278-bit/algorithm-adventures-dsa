@@ -7,6 +7,10 @@ import {
   EXPANDED_SUBJECT_QUIZZES,
   EXPANDED_CODING_CHALLENGES,
 } from './expandedCodingAndQuizzesData';
+import {
+  MORE_SUBJECT_QUIZZES,
+  MORE_CODING_CHALLENGES,
+} from './moreCodingQuestionsData';
 
 export type ChallengeDifficulty = 'Easy' | 'Medium' | 'Hard' | 'Extreme';
 
@@ -1261,13 +1265,13 @@ print(f"Swapped 10 ETH -> {out} USDC | New Reserves: {pool.eth} ETH, {pool.usdc:
 ];
 
 export function getQuizzesForSubject(subjectId: string): SubjectQuizQuestion[] {
-  return [...SUBJECT_QUIZZES, ...EXPANDED_SUBJECT_QUIZZES].filter(
+  return [...SUBJECT_QUIZZES, ...EXPANDED_SUBJECT_QUIZZES, ...MORE_SUBJECT_QUIZZES].filter(
     (q) => q.subjectId === subjectId
   );
 }
 
 export function getCodingChallengesForSubject(subjectId: string): SubjectCodingChallenge[] {
-  return [...SUBJECT_CODING_CHALLENGES, ...EXPANDED_CODING_CHALLENGES].filter(
+  return [...SUBJECT_CODING_CHALLENGES, ...EXPANDED_CODING_CHALLENGES, ...MORE_CODING_CHALLENGES].filter(
     (c) => c.subjectId === subjectId
   );
 }
