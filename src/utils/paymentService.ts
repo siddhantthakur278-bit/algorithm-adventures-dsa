@@ -563,14 +563,39 @@ export async function processPayment(
   provider: PaymentProvider,
   email?: string
 ): Promise<SimulatedPaymentResult> {
+  let result: SimulatedPaymentResult;
   switch (provider) {
     case 'razorpay':
-      return simulateRazorpayPayment(planId, email);
+      result = await simulateRazorpayPayment(planId, email);
+      break;
     case 'paypal':
-      return simulatePayPalPayment(planId, email);
+      result = await simulatePayPalPayment(planId, email);
+      break;
     case 'stripe':
-      return simulateStripePayment(planId, email);
+      result = await simulateStripePayment(planId, email);
+      break;
     default:
       throw new Error(`Unsupported payment provider: ${provider}`);
   }
+
+  if (result.success && result.transaction) {
+    try {
+      const storedProfile = JSON.parse(localStorage.getItem('ada_universal_user_profile') || '{}');
+      await fetch('/api/payments/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider,
+          planId,
+          userHandle: storedProfile?.handle,
+          orderId: result.transaction.orderId,
+          paymentId: result.transaction.id,
+        }),
+      });
+    } catch {
+      // Non-fatal fallback in plain Vite local dev
+    }
+  }
+
+  return result;
 }

@@ -36,6 +36,7 @@ export interface SubjectCodingChallenge {
   prompt: string;
   starterCode: string;
   expectedOutputContains: string;
+  testCases?: { label: string; expectedSubstring: string }[];
   hint: string;
   solutionCode: string;
   xp: number;

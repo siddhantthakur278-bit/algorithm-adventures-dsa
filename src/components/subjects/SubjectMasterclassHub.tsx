@@ -18,6 +18,8 @@ import {
   Trophy,
   BookOpen,
   RotateCcw,
+  Clock,
+  Download,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useCourse, ActiveSaga } from '../../context/CourseContext';
@@ -34,6 +36,8 @@ import { SubjectCodeInterpreter } from '../common/SubjectCodeInterpreter';
 import { executeUniversalCode, CodeExecutionOutcome } from '../../utils/universalCodeRunner';
 import { SupportedLanguage } from '../../utils/languageTemplates';
 import { sound } from '../../utils/soundEffects';
+import { recordLearningMistake } from '../../utils/fsrsMistakeEngine';
+import { scheduleCloudProgressSync } from '../../utils/cloudProgressSync';
 
 interface SubjectMasterclassHubProps {
   subjectId: 'discrete-math' | 'dba' | 'system-design' | 'ml-ai' | 'crypto-blockchain';
@@ -105,6 +109,25 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
   const [labVerdict, setLabVerdict] = useState<Record<string, { ok: boolean; msg: string }>>({});
   const [showHint, setShowHint] = useState<boolean>(false);
   const [showSolution, setShowSolution] = useState<boolean>(false);
+
+  // Timed Mock Exam state (15 minutes = 900s)
+  const [mockExamActive, setMockExamActive] = useState<boolean>(false);
+  const [mockSecondsLeft, setMockSecondsLeft] = useState<number>(900);
+  const [mockSubmitted, setMockSubmitted] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!mockExamActive || mockSubmitted) return;
+    const timer = window.setInterval(() => {
+      setMockSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setMockSubmitted(true);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [mockExamActive, mockSubmitted]);
 
   // Reset per-subject selections when subjectId changes
   useEffect(() => {
@@ -182,6 +205,7 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
       }
       try {
         localStorage.setItem(STORAGE_KEY_COMPLETED_LECTURES, JSON.stringify([...next]));
+        scheduleCloudProgressSync();
       } catch {}
       return next;
     });
@@ -219,6 +243,7 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
         setSolvedQuizzes(next);
         try {
           localStorage.setItem(STORAGE_KEY_QUIZZES, JSON.stringify([...next]));
+          scheduleCloudProgressSync();
         } catch {}
         addXP(quiz.xp, `${subject.code} Quiz Mastery`);
         triggerBurst(`🧠 +${quiz.xp} XP!`, `${quiz.topic} mastered!`, 'star');
@@ -226,6 +251,13 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
       }
     } else {
       sound.playError();
+      recordLearningMistake({
+        id: `quiz-${quiz.id}`,
+        subjectId: subject.code,
+        topic: quiz.topic,
+        prompt: quiz.question,
+        answer: `Correct Answer: ${quiz.options[quiz.correctIndex]}\n\n${quiz.explanation}`,
+      });
     }
   };
 
@@ -249,18 +281,21 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
     try {
       const res = await executeUniversalCode(labLang, labCode, { stdin });
       setLabOutput(res);
-      const passed =
-        res.success &&
-        (res.output || '')
-          .toLowerCase()
-          .includes(activeChallenge.expectedOutputContains.toLowerCase());
+      const outLower = (res.output || '').toLowerCase();
+      const testCases = activeChallenge.testCases?.length
+        ? activeChallenge.testCases
+        : [{ label: 'Output Validation', expectedSubstring: activeChallenge.expectedOutputContains }];
+      const failedCase = testCases.find(
+        (tc) => !outLower.includes(tc.expectedSubstring.toLowerCase())
+      );
+      const passed = res.success && !failedCase;
       if (passed) {
         sound.playSuccess();
         setLabVerdict((prev) => ({
           ...prev,
           [activeChallenge.id]: {
             ok: true,
-            msg: `All checks passed! Matched "${activeChallenge.expectedOutputContains}" in ${res.executionTimeMs}ms.`,
+            msg: `All ${testCases.length} check(s) passed in ${res.executionTimeMs}ms.`,
           },
         }));
         if (!solvedCoding.has(activeChallenge.id)) {
@@ -269,6 +304,7 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
           setSolvedCoding(next);
           try {
             localStorage.setItem(STORAGE_KEY_CODING, JSON.stringify([...next]));
+            scheduleCloudProgressSync();
           } catch {}
           addXP(activeChallenge.xp, `${subject.code} Lab Solved`);
           triggerBurst(`💻 +${activeChallenge.xp} XP!`, `Solved: ${activeChallenge.title}`, 'zap');
@@ -276,12 +312,19 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
         }
       } else {
         sound.playError();
+        recordLearningMistake({
+          id: `coding-${activeChallenge.id}`,
+          subjectId: subject.code,
+          topic: activeChallenge.topic,
+          prompt: `${activeChallenge.title}: ${activeChallenge.prompt}`,
+          answer: activeChallenge.solutionCode,
+        });
         setLabVerdict((prev) => ({
           ...prev,
           [activeChallenge.id]: {
             ok: false,
             msg: res.success
-              ? `Expected output containing "${activeChallenge.expectedOutputContains}". Got: ${(res.output || '(empty)').slice(0, 120)}`
+              ? `Failed check "${failedCase?.label}" — expected output containing "${failedCase?.expectedSubstring}". Got: ${(res.output || '(empty)').slice(0, 120)}`
               : `Execution Error: ${res.error || res.output}`,
           },
         }));
@@ -307,6 +350,43 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
   const filteredQuizzes = quizzes.filter(
     (q) => quizDifficulty === 'All' || q.difficulty === quizDifficulty
   );
+
+  const handleExportRevisionSheet = () => {
+    sound.playPop();
+    const lines: string[] = [
+      `# ${subject.title} (${subject.code}) — Revision & Solution Sheet`,
+      `Generated: ${new Date().toLocaleString()} | Overall Mastery: ${masteryPct}%`,
+      '',
+      `## 1. Lecture Notes (${lecturesDoneCount}/${subject.lectures.length} Completed)`,
+      ...subject.lectures.map(
+        (l) =>
+          `- [${completedLectures.has(l.id) ? 'x' : ' '}] **L${l.lectureNumber}: ${l.title}** (${l.duration}) — ${l.detailedNotes.slice(0, 180).replace(/\n/g, ' ')}`
+      ),
+      '',
+      `## 2. Quiz Q&A & Mistakes (${quizzesDoneCount}/${quizzes.length} Mastered)`,
+      ...quizzes.map(
+        (q, i) =>
+          `### Q${i + 1}. ${q.question}\n- **Topic:** ${q.topic} (${q.difficulty})\n- **Answer:** ${q.options[q.correctIndex]}\n- **Explanation:** ${q.explanation}`
+      ),
+      '',
+      `## 3. Coding Lab Solutions (${codingDoneCount}/${codingChallenges.length} Solved)`,
+      ...codingChallenges.map(
+        (c) =>
+          `### ${c.title} (${c.language.toUpperCase()} · ${c.difficulty})\n${c.prompt}\n\n\`\`\`${c.language}\n${c.solutionCode}\n\`\`\``
+      ),
+    ];
+    const blob = new Blob([lines.join('\n\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ada-hub-${subjectId}-revision-sheet.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    sound.playSuccess();
+  };
+
+  const mockCorrectCount = quizzes.filter((q) => quizSelections[q.id] === q.correctIndex).length;
+  const mockAnsweredCount = quizzes.filter((q) => quizSelections[q.id] !== undefined).length;
 
   return (
     <motion.div
@@ -369,7 +449,8 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
         </div>
 
         {/* Category Tabs Bar (Synced with VerticalSidebar & TopHeaderBar) */}
-        <div className="relative z-10 flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+          <div className="flex flex-wrap items-center gap-2">
           {[
             { id: 'lectures' as HubTab, label: `Video Lectures (${subject.lectures.length})`, icon: Video },
             { id: 'quizzes' as HubTab, label: `Quizzes Arena (${quizzes.length})`, icon: Brain },
@@ -396,6 +477,41 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
               </button>
             );
           })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playPop();
+                setActiveTab('quizzes');
+                if (!mockExamActive) {
+                  setMockExamActive(true);
+                  setMockSubmitted(false);
+                  setMockSecondsLeft(900);
+                } else {
+                  setMockExamActive(false);
+                }
+              }}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                mockExamActive
+                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/50'
+                  : 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-300 border-fuchsia-500/30'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>{mockExamActive ? 'Exit Mock Exam' : 'Mock Exam (15m)'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleExportRevisionSheet}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition cursor-pointer"
+              title="Download Markdown Revision & Solution Sheet"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export Sheet (.md)</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -673,6 +789,45 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
             </div>
           </div>
 
+          {mockExamActive && (
+            <div className="sys-panel rounded-2xl p-4 !border-fuchsia-500/40 bg-fuchsia-500/[0.06] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <Clock className="w-5 h-5 text-fuchsia-400 animate-pulse" />
+                <div>
+                  <div className="text-xs font-extrabold text-white">
+                    TIMED 15-MIN MOCK EXAM · {subject.code}
+                  </div>
+                  <div className="text-[11px] text-slate-300">
+                    Answered {mockAnsweredCount}/{quizzes.length} · Score: {mockCorrectCount}/{quizzes.length} · Mistakes auto-sync to FSRS-5 Power Cards
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1.5 rounded-xl bg-black/60 border border-fuchsia-500/40 font-mono text-sm font-black text-amber-300 tabular-nums">
+                  {String(Math.floor(mockSecondsLeft / 60)).padStart(2, '0')}:
+                  {String(mockSecondsLeft % 60).padStart(2, '0')}
+                </span>
+                {!mockSubmitted ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMockSubmitted(true);
+                      sound.playSuccess();
+                      addXP(mockCorrectCount * 10, `${subject.code} Timed Mock Exam`);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+                  >
+                    Finish & Grade (+{mockCorrectCount * 10} XP)
+                  </button>
+                ) : (
+                  <span className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
+                    Submitted ({Math.round((mockCorrectCount / Math.max(1, quizzes.length)) * 100)}%)
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredQuizzes.map((q, idx) => {
               const selected = quizSelections[q.id];
@@ -854,6 +1009,18 @@ export const SubjectMasterclassHub: React.FC<SubjectMasterclassHubProps> = ({ su
           <div className="lg:col-span-8">
             <SubjectCodeInterpreter
               title={`Coding Interpreter · ${activeChallenge.title}`}
+              problemId={activeChallenge.id}
+              problemStatement={activeChallenge.prompt}
+              testCases={
+                activeChallenge.testCases?.length
+                  ? activeChallenge.testCases
+                  : [
+                      {
+                        label: 'Primary Output Check',
+                        expectedSubstring: activeChallenge.expectedOutputContains,
+                      },
+                    ]
+              }
               language={labLang}
               onLanguageChange={setLabLang}
               code={labCode}

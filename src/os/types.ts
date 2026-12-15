@@ -1,6 +1,7 @@
 export type ComputeTier = 'A' | 'B' | 'C';
 export type Cadence = 'daily' | '3x-week' | 'weekly' | 'event';
 export type TierGroup = 1 | 2 | 3 | 4 | 5;
+export type FsrsRating = 1 | 2 | 3 | 4;
 
 export interface HelperSpec {
   id: string;

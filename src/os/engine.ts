@@ -378,7 +378,7 @@ export function fsrsInit(rating: 1 | 2 | 3 | 4): { stability: number; difficulty
 export function fsrsNext(
   card: { stability: number; difficulty: number; elapsedDays: number },
   rating: 1 | 2 | 3 | 4,
-): { stability: number; difficulty: number; retrievability: number } {
+): { stability: number; difficulty: number; retrievability: number; nextIntervalDays: number } {
   const recall = retrievability(card.elapsedDays, card.stability);
   const nextDifficulty = clampDifficulty(
     FSRS_W[7] * FSRS_W[4] + (1 - FSRS_W[7]) * (card.difficulty - FSRS_W[6] * (rating - 3)),
@@ -403,7 +403,13 @@ export function fsrsNext(
         easyBonus +
         1);
   }
-  return { stability: Math.max(0.1, stability), difficulty: nextDifficulty, retrievability: recall };
+  const nextStability = Math.max(0.1, stability);
+  return {
+    stability: nextStability,
+    difficulty: nextDifficulty,
+    retrievability: recall,
+    nextIntervalDays: nextStability,
+  };
 }
 
 export interface AttendancePlan {

@@ -180,6 +180,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       success: true,
       message: `Morning dispatch sent to ${sentCount} adventurers.`,
       potd: potd.title,
+      agentOsDigest: {
+        podsActive: ['Pod 1 Email', 'Pod 2 Tasks', 'Pod 4 CP', 'Pod 7 Meet Host', 'Pod 8 Attendance', 'Pod 9 FSRS'],
+        cadenceWindow: '08:00 AM Morning Briefing (<=8m)',
+      },
     });
   } catch (err: any) {
     console.error('cron-morning failed:', err);

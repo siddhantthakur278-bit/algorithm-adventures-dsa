@@ -13,6 +13,7 @@ import {
 import { ResilientVideoPlayer } from './ResilientVideoPlayer';
 import { useCourse } from '../../context/CourseContext';
 import { sound } from '../../utils/soundEffects';
+import { scheduleCloudProgressSync } from '../../utils/cloudProgressSync';
 
 export interface SubtopicVideoItem {
   id: string;
@@ -68,6 +69,7 @@ export const TopicVideoPanel: React.FC<TopicVideoPanelProps> = ({
       const next = exists ? prev.filter((x) => x !== vidItem.id) : [...prev, vidItem.id];
       try {
         localStorage.setItem(WATCHED_STORAGE_KEY, JSON.stringify(next));
+        scheduleCloudProgressSync();
       } catch {}
       if (!exists) {
         sound.playSuccess();

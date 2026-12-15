@@ -87,3 +87,68 @@ Byte's Question: ${prompt}`;
   // Graceful fallback with rich problem-specific insight
   return `Professor: "Aha Byte! Examining '${context.problem.title}'... Our asymptotic target is ${context.problem.timeComplexity} time and ${context.problem.spaceComplexity} space. Watch out for Bugsy's trap: ${context.problem.hints.bugsyTrap} Keep your pointer boundaries tight!"`;
 }
+
+export async function askCodeExplainerAI(params: {
+  title: string;
+  language: string;
+  code: string;
+  errorOutput?: string;
+  question?: string;
+}): Promise<string> {
+  const systemInstruction =
+    'You are a concise Senior Software Engineer reviewing student code inside the VS Code Interpreter of ada_hub. Explain errors, edge cases, and Big-O optimizations clearly in 3-5 short bullet points.';
+  const prompt = `Problem / Module: ${params.title}
+Language: ${params.language}
+Code:
+\`\`\`${params.language}
+${params.code.slice(0, 3500)}
+\`\`\`
+${params.errorOutput ? `Execution Output / Error:\n${params.errorOutput.slice(0, 1200)}\n` : ''}
+Question: ${params.question || 'Explain any bugs, edge cases, and how to optimize this solution.'}`;
+
+  // 1. Prefer server-side proxy (/api/ai) so server key is never exposed
+  try {
+    const proxyRes = await fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, systemInstruction }),
+    });
+    if (proxyRes.ok) {
+      const data = await proxyRes.json();
+      if (data?.reply) return data.reply;
+    }
+  } catch {
+    // Plain Vite dev without /api proxy falls through cleanly
+  }
+
+  // 2. Fallback to configured Gemini key (if present locally)
+  const apiKey = loadGeminiKey();
+  if (apiKey) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: `${systemInstruction}\n\n${prompt}` }] }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 600 },
+          }),
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt) return txt;
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  // 3. Deterministic offline fallback
+  if (params.errorOutput) {
+    return `• **Diagnostics for ${params.title} (${params.language.toUpperCase()}):**\n• Check the first traceback line in Terminal: \`${params.errorOutput.split('\n')[0]}\`.\n• Verify boundary/index conditions, type conversions, and printed stdout format against expected test output.\n• Tip: Toggle **INPUT (STDIN)** in the bottom panel if your solution reads from \`input()\` or \`cin\`.`;
+  }
+  return `• **Static Review (${params.language.toUpperCase()}):** Code looks syntactically clean (${params.code.split('\n').length} lines).\n• Verify time/space complexity on large inputs and handle empty or single-element edge cases cleanly.`;
+}

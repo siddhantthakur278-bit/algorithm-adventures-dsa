@@ -25,11 +25,20 @@ import {
   GraduationCap,
   Brain,
   Sliders,
+  Upload,
+  Code2,
+  PlusCircle,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { useCourse, ActiveSaga } from '../../context/CourseContext';
 import { sound } from '../../utils/soundEffects';
 import { runAdaCycle, type CycleReport } from '../../os/adaCycle';
+import { recommendProblems } from '../../os/engine';
+import {
+  loadFsrsMistakeDeck,
+  reviewFsrsMistakeCard,
+  type FsrsMistakeCard,
+} from '../../utils/fsrsMistakeEngine';
 import { runSelfCheck } from '../../os/selfcheck';
 import {
   DOMAIN_PODS,
@@ -185,11 +194,141 @@ export const AgentOSHub: React.FC = () => {
     }
   });
 
-  // FSRS quick drill state
+  // FSRS quick drill state (live mistake queue + fallback seed)
   const [fsrsRevealed, setFsrsRevealed] = useState<Record<string, boolean>>({});
+  const [fsrsDeck, setFsrsDeck] = useState<FsrsMistakeCard[]>(() => loadFsrsMistakeDeck());
   const [engineReport, setEngineReport] = useState<CycleReport | null>(null);
   const [selfCheckFailures, setSelfCheckFailures] = useState<string[] | null>(null);
   const [engineRunning, setEngineRunning] = useState(false);
+
+  // Pod 4 Live Codeforces Fetcher & Upsolving State
+  const [cfHandle, setCfHandle] = useState('tourist');
+  const [cfLoading, setCfLoading] = useState(false);
+  const [cfError, setCfError] = useState<string | null>(null);
+  const [cfSummary, setCfSummary] = useState<{
+    handle: string;
+    rating: number;
+    rank: string;
+    weakTags: string[];
+    recs: { id: string; name: string; rating: number; tags: string[] }[];
+  } | null>(null);
+
+  // Pod 8 .ics/.csv importer note
+  const [attImportNote, setAttImportNote] = useState<string | null>(null);
+
+  const handleSyncCodeforces = async () => {
+    const clean = cfHandle.trim();
+    if (!clean) return;
+    setCfLoading(true);
+    setCfError(null);
+    sound.playPop();
+    try {
+      const [uRes, sRes] = await Promise.all([
+        fetch(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(clean)}`),
+        fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(clean)}&from=1&count=80`),
+      ]);
+      const uJson = await uRes.json();
+      const sJson = await sRes.json();
+      if (uJson.status !== 'OK' || !uJson.result?.[0]) {
+        throw new Error(uJson.comment || 'Handle not found on Codeforces');
+      }
+      const user = uJson.result[0];
+      const rating = Number(user.rating || 1200);
+      const rank = String(user.rank || 'unrated');
+      const subs: any[] = sJson.status === 'OK' ? sJson.result : [];
+      const solvedIds = subs
+        .filter((s) => s.verdict === 'OK' && s.problem?.contestId && s.problem?.index)
+        .map((s) => `cf-${s.problem.contestId}${s.problem.index}`);
+
+      const failedTagCounts: Record<string, number> = {};
+      subs.forEach((s) => {
+        if (s.verdict !== 'OK' && Array.isArray(s.problem?.tags)) {
+          s.problem.tags.forEach((tag: string) => {
+            failedTagCounts[tag] = (failedTagCounts[tag] || 0) + 1;
+          });
+        }
+      });
+      const weakTags = Object.entries(failedTagCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([t]) => t);
+      const fallbackWeak = weakTags.length > 0 ? weakTags : ['dp', 'graphs', 'greedy'];
+      const recs = recommendProblems(Math.max(1200, Math.min(1850, rating)), fallbackWeak, solvedIds, 4);
+
+      setCfSummary({
+        handle: user.handle || clean,
+        rating,
+        rank,
+        weakTags: fallbackWeak,
+        recs,
+      });
+      sound.playSuccess();
+      addXP(15, `Pod 4 Codeforces Sync (${user.handle})`);
+    } catch (err: any) {
+      sound.playError();
+      setCfError(err.message || 'Codeforces API unreachable');
+    } finally {
+      setCfLoading(false);
+    }
+  };
+
+  const handleInjectCfUpsolveTodo = (prob: { id: string; name: string; rating: number; tags: string[] }) => {
+    sound.playSuccess();
+    try {
+      const existing = JSON.parse(localStorage.getItem('ada_user_custom_todos') || '[]');
+      const list = Array.isArray(existing) ? existing : [];
+      const title = `[CF ${prob.rating}] Upsolve ${prob.name} (${prob.tags.slice(0, 2).join(', ')})`;
+      if (!list.some((t: any) => t.title === title)) {
+        list.unshift({
+          id: `cf-todo-${prob.id}-${Date.now()}`,
+          title,
+          category: 'DSA',
+          priority: 'High',
+          createdAt: Date.now(),
+          completed: false,
+          targetLink: { tab: 'ide' },
+        });
+        localStorage.setItem('ada_user_custom_todos', JSON.stringify(list));
+        window.dispatchEvent(new Event('storage'));
+        addXP(10, 'Injected Pod 4 Upsolve Task');
+      }
+    } catch {}
+  };
+
+  const handleImportTimetable = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    let parsedConducted = 0;
+    let parsedAttended = 0;
+    if (file.name.toLowerCase().endsWith('.csv')) {
+      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      lines.slice(1).forEach((line) => {
+        const cols = line.split(',').map((c) => c.trim());
+        const att = Number(cols.find((c) => /^\d+$/.test(c)) || 0);
+        const cond = Number(cols.slice().reverse().find((c) => /^\d+$/.test(c)) || 0);
+        if (cond > 0 && att <= cond) {
+          parsedAttended += att;
+          parsedConducted += cond;
+        }
+      });
+    } else {
+      // .ics VEVENT counter
+      const events = (text.match(/BEGIN:VEVENT/g) || []).length;
+      if (events > 0) {
+        parsedConducted = events;
+        parsedAttended = Math.round(events * 0.8);
+      }
+    }
+    if (parsedConducted > 0) {
+      setConductedClasses(parsedConducted);
+      setAttendedClasses(parsedAttended);
+      setAttImportNote(`Imported ${parsedAttended}/${parsedConducted} classes from ${file.name}`);
+      sound.playSuccess();
+    } else {
+      setAttImportNote(`Parsed ${file.name}: adjust Attended/Total manually or use CSV "Course,Attended,Total".`);
+    }
+  };
 
   const handleExecuteLiveEngine = async () => {
     setEngineRunning(true);
@@ -245,12 +384,12 @@ export const AgentOSHub: React.FC = () => {
   // Live ada_hub todo & lecture progress read
   const localTodosCount = useMemo(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem('ada_home_todos_v1') || '[]');
+      const raw = JSON.parse(localStorage.getItem('ada_user_custom_todos') || '[]');
       return Array.isArray(raw) ? raw.length : 0;
     } catch {
       return 0;
     }
-  }, []);
+  }, [cfSummary]);
 
   // Pod 8 Safe-Skip 75% math
   const attendancePct = conductedClasses > 0 ? (attendedClasses / conductedClasses) * 100 : 100;
@@ -742,6 +881,16 @@ export const AgentOSHub: React.FC = () => {
                   </span>
                 )}
               </div>
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <label className="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[10px] font-mono text-cyan-300 inline-flex items-center gap-1.5 cursor-pointer">
+                  <Upload className="w-3 h-3" />
+                  <span>Import .ics / .csv</span>
+                  <input type="file" accept=".ics,.csv" onChange={handleImportTimetable} className="hidden" />
+                </label>
+                {attImportNote && (
+                  <span className="text-[10px] font-mono text-emerald-300 truncate">{attImportNote}</span>
+                )}
+              </div>
             </div>
 
             {/* Pod 11 Cognitive Load & Pod 9 FSRS-5 */}
@@ -767,25 +916,139 @@ export const AgentOSHub: React.FC = () => {
                   }}
                 />
               </div>
-              <div className="space-y-1.5 max-h-28 overflow-y-auto pr-1">
-                {FSRS_SAMPLE_CARDS.slice(0, 3).map((card) => (
+              <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                {(fsrsDeck.length > 0
+                  ? fsrsDeck.slice(0, 3).map((c) => ({
+                      id: c.id,
+                      prompt: `[${c.subjectId}] ${c.prompt}`,
+                      answer: c.answer,
+                      isLive: true,
+                    }))
+                  : FSRS_SAMPLE_CARDS.slice(0, 3).map((c) => ({
+                      id: c.id,
+                      prompt: c.prompt,
+                      answer: c.answer,
+                      isLive: false,
+                    }))
+                ).map((card) => (
                   <div
                     key={card.id}
-                    className="p-2 rounded-xl bg-black/40 border border-white/10 text-[11px] flex items-center justify-between gap-2"
+                    className="p-2 rounded-xl bg-black/40 border border-white/10 text-[11px] space-y-1"
                   >
-                    <span className="text-slate-200 truncate">{card.prompt}</span>
-                    <button
-                      onClick={() =>
-                        setFsrsRevealed((r) => ({ ...r, [card.id]: !r[card.id] }))
-                      }
-                      className="px-2 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 font-mono text-[10px] shrink-0 cursor-pointer"
-                    >
-                      {fsrsRevealed[card.id] ? 'Hide' : 'Recall'}
-                    </button>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-200 truncate">{card.prompt}</span>
+                      <button
+                        onClick={() =>
+                          setFsrsRevealed((r) => ({ ...r, [card.id]: !r[card.id] }))
+                        }
+                        className="px-2 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 font-mono text-[10px] shrink-0 cursor-pointer"
+                      >
+                        {fsrsRevealed[card.id] ? 'Hide' : 'Recall'}
+                      </button>
+                    </div>
+                    {fsrsRevealed[card.id] && (
+                      <div className="pt-1 border-t border-white/10 space-y-1">
+                        <p className="text-[10px] text-emerald-300 font-mono line-clamp-2">{card.answer}</p>
+                        {card.isLive && (
+                          <div className="flex items-center gap-1">
+                            {([1, 3, 4] as const).map((r) => (
+                              <button
+                                key={r}
+                                onClick={() => {
+                                  const next = reviewFsrsMistakeCard(card.id, r);
+                                  setFsrsDeck(next);
+                                  sound.playPop();
+                                }}
+                                className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[9px] font-mono text-white cursor-pointer"
+                              >
+                                {r === 1 ? 'Again' : r === 3 ? 'Good' : 'Easy'}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* Pod 4 Live Codeforces Fetch & Upsolving -> To-Do Injector */}
+          <div className="sys-panel rounded-2xl p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <Code2 className="w-4 h-4 text-amber-400" />
+                  <span>Pod 4 Live Codeforces Coach &amp; Upsolving To-Do Injector</span>
+                </h3>
+                <p className="text-[11px] text-slate-400">
+                  Fetches live submissions via official Codeforces API, isolates weak algorithmic tags, and injects calibrated upsolve tasks directly into your Homepage To-Do list.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={cfHandle}
+                  onChange={(e) => setCfHandle(e.target.value)}
+                  placeholder="Codeforces handle"
+                  className="px-3 py-1.5 rounded-xl bg-black/50 border border-white/15 text-xs font-mono text-white w-40 focus:outline-none focus:border-amber-400"
+                />
+                <button
+                  type="button"
+                  onClick={handleSyncCodeforces}
+                  disabled={cfLoading}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer disabled:opacity-50"
+                >
+                  {cfLoading ? 'Fetching CF API...' : 'Sync Live CF'}
+                </button>
+              </div>
+            </div>
+
+            {cfError && (
+              <div className="text-xs font-mono text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2">
+                {cfError}
+              </div>
+            )}
+
+            {cfSummary && (
+              <div className="space-y-3 pt-1">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">
+                    {cfSummary.handle} · {cfSummary.rating} ({cfSummary.rank})
+                  </span>
+                  <span className="text-slate-400">
+                    Weak Tags: <strong className="text-cyan-300">{cfSummary.weakTags.join(', ')}</strong>
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  {cfSummary.recs.map((prob) => (
+                    <div
+                      key={prob.id}
+                      className="p-3 rounded-xl bg-black/40 border border-white/10 flex flex-col justify-between gap-2"
+                    >
+                      <div>
+                        <div className="text-[10px] font-mono text-amber-300 font-bold">
+                          Rating {prob.rating} · {prob.id.toUpperCase()}
+                        </div>
+                        <div className="text-xs font-bold text-white truncate">{prob.name}</div>
+                        <div className="text-[10px] font-mono text-slate-400 truncate">
+                          {prob.tags.slice(0, 3).join(' · ')}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleInjectCfUpsolveTodo(prob)}
+                        className="w-full py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <PlusCircle className="w-3.5 h-3.5" />
+                        <span>Add to To-Do</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
