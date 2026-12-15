@@ -29,6 +29,8 @@ import {
 import confetti from 'canvas-confetti';
 import { useCourse, ActiveSaga } from '../../context/CourseContext';
 import { sound } from '../../utils/soundEffects';
+import { runAdaCycle, type CycleReport } from '../../os/adaCycle';
+import { runSelfCheck } from '../../os/selfcheck';
 import {
   DOMAIN_PODS,
   TIER_NAMES,
@@ -185,7 +187,38 @@ export const AgentOSHub: React.FC = () => {
 
   // FSRS quick drill state
   const [fsrsRevealed, setFsrsRevealed] = useState<Record<string, boolean>>({});
-  const [fsrsRated, setFsrsRated] = useState<Record<string, string>>({});
+  const [engineReport, setEngineReport] = useState<CycleReport | null>(null);
+  const [selfCheckFailures, setSelfCheckFailures] = useState<string[] | null>(null);
+  const [engineRunning, setEngineRunning] = useState(false);
+
+  const handleExecuteLiveEngine = async () => {
+    setEngineRunning(true);
+    sound.playPop();
+    try {
+      const [report, failures] = await Promise.all([
+        runAdaCycle({
+          heldClasses: conductedClasses,
+          attendedClasses,
+          spentUsd: (budgetPct / 100) * 1.25,
+          dailyCapUsd: 1.25,
+          interviewDetected: activeEvent.eventType === 'INTERVIEW_DETECTED',
+          hackathonActive: activeEvent.eventType === 'HACKATHON_ACTIVE',
+          codingSecondsAfter23: activeEvent.eventType === 'BURNOUT_RISK' ? 5400 : 900,
+        }),
+        runSelfCheck(),
+      ]);
+      setEngineReport(report);
+      setSelfCheckFailures(failures);
+      if (failures.length === 0) {
+        sound.playSuccess();
+        addXP(30, 'Verified 100-Agent OS Engine Cycle');
+      } else {
+        sound.playError();
+      }
+    } finally {
+      setEngineRunning(false);
+    }
+  };
 
   // Compute tier metrics across all 100 agents
   const agentStats = useMemo(() => {
@@ -573,6 +606,48 @@ export const AgentOSHub: React.FC = () => {
           </div>
 
           {/* Interactive Pod 19 Circuit Breaker + Pod 8 Safe-Skip + Pod 11 Burnout Index */}
+          <div className="sys-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="text-xs font-mono font-bold text-cyan-300">
+                LIVE TYPESCRIPT OS KERNEL (`src/os/adaCycle.ts` + `src/os/selfcheck.ts`)
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Execute a real deterministic + policy cycle using your live budget ({budgetPct}%) and attendance ({attendedClasses}/{conductedClasses}) inputs.
+              </p>
+            </div>
+            <button
+              onClick={handleExecuteLiveEngine}
+              disabled={engineRunning}
+              className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>{engineRunning ? 'Running OS Cycle...' : 'Run Live OS Cycle & Self-Check'}</span>
+            </button>
+          </div>
+
+          {engineReport && (
+            <div className="sys-panel rounded-2xl p-4 space-y-2.5 font-mono text-[11px] border border-cyan-500/30">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-emerald-300 font-bold">
+                  Cycle Executed: {engineReport.runs.length} Pods Ran • Matrix {engineReport.matrix.pods} Pods / {engineReport.matrix.helpers} Helpers • Budget Mode: {engineReport.budget.mode.toUpperCase()}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded font-bold ${
+                    selfCheckFailures && selfCheckFailures.length === 0
+                      ? 'bg-emerald-500/20 text-emerald-300'
+                      : 'bg-rose-500/20 text-rose-300'
+                  }`}
+                >
+                  {selfCheckFailures && selfCheckFailures.length === 0
+                    ? 'Self-Check: ALL PASS (0 failures)'
+                    : `Self-Check Failures: ${selfCheckFailures?.join(', ')}`}
+                </span>
+              </div>
+              <div className="text-slate-300">
+                Recommended Daily Idea: <strong className="text-white">{engineReport.idea.title}</strong> · Weak Tags: {engineReport.weakTags.join(', ')} · Active Events: {engineReport.events.join(', ') || 'NONE'}
+              </div>
+            </div>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {/* Pod 19 Token-Burn Circuit Breaker */}
             <div className="sys-panel rounded-2xl p-5 space-y-3">

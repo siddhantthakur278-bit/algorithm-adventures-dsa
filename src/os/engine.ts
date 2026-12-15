@@ -30,8 +30,18 @@ export class DeltaStore {
   }
 }
 
+const SEMANTIC_STOP_WORDS = new Set([
+  'a', 'an', 'the', 'with', 'using', 'via', 'by', 'for', 'of', 'on', 'in', 'to', 'and', 'or', 'from',
+]);
+
 function charTrigrams(text: string): Map<string, number> {
-  const source = `  ${text.toLowerCase().replace(/[^a-z0-9+.# ]/g, ' ').replace(/\s+/g, ' ')}  `;
+  const tokens = text
+    .toLowerCase()
+    .replace(/[^a-z0-9+.# ]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 0 && !SEMANTIC_STOP_WORDS.has(w));
+  const cleaned = tokens.length > 0 ? tokens.join(' ') : text.toLowerCase().trim();
+  const source = `  ${cleaned}  `;
   const grams = new Map<string, number>();
   for (let index = 0; index < source.length - 2; index += 1) {
     const gram = source.slice(index, index + 3);
